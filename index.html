@@ -532,7 +532,7 @@
                 </div>
 
                 <div id="schedule-readonly-notice" class="bg-slate-100 border border-slate-200 rounded-md px-4 py-2.5 text-xs text-slate-700 flex items-center justify-between gap-2">
-                    <span>Alleen de eigenaar (<strong class="font-mono">vanderstruikb@gmail.com</strong>) in <strong>Owner Mode</strong> kan roosterdiensten aanpassen, toevoegen, publiceren of resetten. Alle gemaakte roosterwijzigingen blijven bewaard.</span>
+                    <span>Roostermaker en beheerder kan alleen roosterdiensten aanpassen, toevoegen, publiceren of resetten. Alle gemaakte roosterwijzigingen blijven bewaard.</span>
                 </div>
 
                 <!-- Legenda & Instructiebalk -->
@@ -807,11 +807,15 @@
                     <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-sm font-semibold text-slate-900">Medewerkersbestand & Contractinstellingen</h2>
-                            <p class="text-xs text-slate-500">Beheer medewerkers, afdelingen, contracturen en verlofsaldo's</p>
+                            <p id="employees-section-subtitle" class="text-xs text-slate-500">Beheer medewerkers, afdelingen, contracturen en verlofsaldo's</p>
                         </div>
-                        <button onclick="openEmployeeModal()" class="py-1.5 px-3 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                        <button id="btn-add-employee" onclick="openEmployeeModal()" class="py-1.5 px-3 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
                             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Medewerker toevoegen
                         </button>
+                    </div>
+
+                    <div id="employees-readonly-notice" class="hidden px-5 py-2.5 bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                        Roostermaker en beheerder kan alleen medewerkers toevoegen, bewerken of toegangscodes beheren.
                     </div>
 
                     <div class="overflow-x-auto">
@@ -848,7 +852,7 @@
                                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> EXCLUSIEVE OWNER MODE
                             </div>
                             <h2 class="text-sm font-bold text-slate-900">Owner Beheer & Toegangscode Aanvragen</h2>
-                            <p class="text-xs text-slate-500">Alleen zichtbaar voor <span class="font-mono text-slate-800">vanderstruikb@gmail.com</span>. Vraag hier je owner-toegangscode op en beheer persistente roosterwijzigingen.</p>
+                            <p class="text-xs text-slate-500">Roostermaker en beheerder kan alleen dit gedeelte gebruiken. Vraag hier je owner-toegangscode op en beheer persistente roosterwijzigingen.</p>
                         </div>
                         <div class="text-right font-mono text-xs">
                             <div class="text-slate-400 text-[10px] uppercase">Actieve Owner Code</div>
@@ -881,7 +885,7 @@
                             <h3 class="font-semibold text-slate-900">2. Behoud van wijzigingen & Roosterrechten</h3>
                             <ul class="space-y-1.5 text-slate-700 leading-relaxed">
                                 <li>• <strong>Rooster blijft altijd bewaard:</strong> Alle diensten, aanpassingen, publicaties en resets worden direct en permanent opgeslagen.</li>
-                                <li>• <strong>Exclusieve roostercontrole:</strong> Alleen jij in Owner Mode (<span class="font-mono">vanderstruikb@gmail.com</span>) kunt diensten inplannen, wijzigen, verwijderen of een medewerkerrooster resetten.</li>
+                                <li>• <strong>Exclusieve roostercontrole:</strong> Roostermaker en beheerder kan alleen diensten inplannen, wijzigen, verwijderen of een medewerkerrooster resetten.</li>
                                 <li>• <strong>Lege medewerkerbasis:</strong> Er worden geen standaardmedewerkers vooraf aangemaakt; voeg zelf medewerkers toe onder <em>Medewerkers & Beheer</em>.</li>
                             </ul>
                         </div>
@@ -1010,7 +1014,7 @@
 
         function requestNewOwnerAccessCode() {
             if (!isOwnerModeActive()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan een toegangscode aanvragen.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen een toegangscode aanvragen.', 'error');
                 return;
             }
             const now = Date.now();
@@ -1036,7 +1040,7 @@
 
         function copyOwnerAccessCode() {
             if (!isOwnerModeActive()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan de toegangscode kopiëren.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen de toegangscode kopiëren.', 'error');
                 return;
             }
             const valid = getValidOwnerAccessCode();
@@ -1154,6 +1158,10 @@
         }
 
         function canResetEmployeeSchedule() {
+            return isOwnerModeActive();
+        }
+
+        function canManageEmployees() {
             return isOwnerModeActive();
         }
 
@@ -1472,6 +1480,9 @@
             const ownerScheduleControls = document.getElementById('owner-schedule-controls');
             const ownerQuickBar = document.getElementById('owner-quick-schedule-bar');
             const readonlyNotice = document.getElementById('schedule-readonly-notice');
+            const btnAddEmp = document.getElementById('btn-add-employee');
+            const empReadonlyNotice = document.getElementById('employees-readonly-notice');
+            const empSubtitle = document.getElementById('employees-section-subtitle');
 
             if (!state.authUser || !state.authUser.email) {
                 loginScreen.classList.remove('hidden');
@@ -1496,6 +1507,8 @@
                 if (readonlyNotice) {
                     readonlyNotice.classList.remove('hidden');
                 }
+                if (btnAddEmp) btnAddEmp.classList.add('hidden');
+                if (empReadonlyNotice) empReadonlyNotice.classList.remove('hidden');
                 return;
             }
 
@@ -1505,6 +1518,20 @@
             if (emailEl) emailEl.textContent = state.authUser.email;
 
             const ownerActive = isOwnerModeActive();
+            if (btnAddEmp) {
+                if (ownerActive) btnAddEmp.classList.remove('hidden');
+                else btnAddEmp.classList.add('hidden');
+            }
+            if (empReadonlyNotice) {
+                if (ownerActive) empReadonlyNotice.classList.add('hidden');
+                else empReadonlyNotice.classList.remove('hidden');
+            }
+            if (empSubtitle) {
+                empSubtitle.textContent = ownerActive
+                    ? "Beheer medewerkers, afdelingen, contracturen en verlofsaldo's"
+                    : 'Overzicht van teamleden, afdelingen en contracturen (alleen-lezen)';
+            }
+
             if (roleEl) {
                 if (ownerActive) {
                     roleEl.className = 'mt-1 inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-500/30';
@@ -1559,7 +1586,7 @@
 
         function openAdminResetEmployeeScheduleModal() {
             if (!canResetEmployeeSchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan medewerkersroosters resetten.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen medewerkersroosters resetten.', 'error');
                 return;
             }
 
@@ -1577,13 +1604,13 @@
                 <div class="px-5 py-3.5 border-b border-rose-200 flex items-center justify-between bg-rose-50">
                     <div class="flex items-center gap-2">
                         <i data-lucide="shield-alert" class="w-4 h-4 text-rose-700"></i>
-                        <h3 class="text-sm font-semibold text-rose-950">Rooster Resetten (Owner Mode: ${ADMIN_RESET_EMAIL})</h3>
+                        <h3 class="text-sm font-semibold text-rose-950">Rooster Resetten (Roostermaker en beheerder kan alleen)</h3>
                     </div>
                     <button onclick="closeModal()" class="text-rose-700 hover:text-rose-950"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
                 <form onsubmit="executeAdminScheduleReset(event)" class="p-5 space-y-4 text-xs">
                     <div class="p-3 rounded bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
-                        Je bent ingelogd als <strong class="font-mono text-rose-700">${ADMIN_RESET_EMAIL}</strong>. Kies een medewerker en het bereik waarvan je het werkrooster wilt resetten. De reset blijft definitief opgeslagen.
+                        Roostermaker en beheerder kan alleen dit uitvoeren. Kies een medewerker en het bereik waarvan je het werkrooster wilt resetten. De reset blijft definitief opgeslagen.
                     </div>
 
                     <div>
@@ -1646,7 +1673,7 @@
         function executeAdminScheduleReset(e) {
             e.preventDefault();
             if (!canResetEmployeeSchedule()) {
-                showToast(`Geen toestemming: alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan roosters resetten.`, 'error');
+                showToast('Geen toestemming: roostermaker en beheerder kan alleen roosters resetten.', 'error');
                 return;
             }
 
@@ -1666,7 +1693,7 @@
         // Handige snelacties voor Owner in het werkrooster
         function quickAddShiftTemplate(start, end, breakMinutes, note) {
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan roosterdiensten inplannen.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen roosterdiensten inplannen.', 'error');
                 return;
             }
             const emp = getActiveEmployee();
@@ -1696,7 +1723,7 @@
 
         function fillStandardWorkweekForActiveUser() {
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan roosterdiensten inplannen.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen roosterdiensten inplannen.', 'error');
                 return;
             }
             const emp = getActiveEmployee();
@@ -2395,7 +2422,7 @@
                             const conflictWarning = approvedLeave ? `<span class="text-[10px] text-rose-600 font-semibold block">⚠ Conflict met verlof</span>` : '';
 
                             return `
-                                <div onclick="${canEdit ? `openShiftModal('${sh.id}')` : `showToast('Alleen Owner Mode (${ADMIN_RESET_EMAIL}) kan diensten wijzigen.', 'info')`}" class="${canEdit ? 'cursor-pointer hover:border-cobalt-600 hover:shadow-xs' : 'cursor-default'} p-1.5 rounded border border-slate-200 border-l-[3px] ${borderCol} transition text-left mb-1 last:mb-0">
+                                <div onclick="${canEdit ? `openShiftModal('${sh.id}')` : `showToast('Roostermaker en beheerder kan alleen diensten wijzigen.', 'info')`}" class="${canEdit ? 'cursor-pointer hover:border-cobalt-600 hover:shadow-xs' : 'cursor-default'} p-1.5 rounded border border-slate-200 border-l-[3px] ${borderCol} transition text-left mb-1 last:mb-0">
                                     <div class="flex items-center justify-between gap-1">
                                         <span class="font-mono font-semibold text-[11px] text-slate-900 tabular-nums">${sh.start}-${sh.end}</span>
                                         <span class="text-[10px] font-mono text-slate-500">${(mins / 60).toFixed(1).replace('.', ',')}u</span>
@@ -2514,7 +2541,7 @@
         // Modal voor Dienst Toevoegen / Bewerken (Alleen Owner Mode)
         function openShiftModal(shiftId = null, prefillEmpId = null, prefillDate = null) {
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan roosterdiensten toevoegen of wijzigen.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen roosterdiensten toevoegen of wijzigen.', 'error');
                 return;
             }
             const activeEmps = state.employees.filter(e => e.active);
@@ -2641,7 +2668,7 @@
         function saveShiftForm(e, shiftId) {
             e.preventDefault();
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan roosterdiensten opslaan.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen roosterdiensten opslaan.', 'error');
                 return;
             }
             const employeeId = document.getElementById('sh-emp').value;
@@ -2674,7 +2701,7 @@
 
         function deleteShift(id) {
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan roosterdiensten verwijderen.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen roosterdiensten verwijderen.', 'error');
                 return;
             }
             state.shifts = state.shifts.filter(s => s.id !== id);
@@ -2685,7 +2712,7 @@
 
         function copyPreviousWeekShifts() {
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan weken kopiëren.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen weken kopiëren.', 'error');
                 return;
             }
             const curDays = getWeekDatesArray(scheduleWeekOffset);
@@ -2724,7 +2751,7 @@
 
         function publishCurrentWeek() {
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan het rooster publiceren.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen het rooster publiceren.', 'error');
                 return;
             }
             const weekDays = getWeekDatesArray(scheduleWeekOffset);
@@ -3384,7 +3411,7 @@
         function submitDayShiftForm(e, dateIso) {
             e.preventDefault();
             if (!canModifySchedule()) {
-                showToast(`Alleen ${ADMIN_RESET_EMAIL} in Owner Mode kan diensten toevoegen.`, 'error');
+                showToast('Roostermaker en beheerder kan alleen diensten toevoegen.', 'error');
                 return;
             }
             const employeeId = document.getElementById('day-sh-emp').value;
@@ -3618,11 +3645,12 @@
         function renderEmployeesSection() {
             const tbody = document.getElementById('employees-tbody');
             const navEmpCount = document.getElementById('nav-emp-count');
+            const canManage = canManageEmployees();
             if (navEmpCount) navEmpCount.textContent = String(state.employees.length);
             if (!tbody) return;
 
             if (state.employees.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">Nog geen medewerkers toegevoegd. Klik op <strong>Medewerker toevoegen</strong> om te starten.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">${canManage ? 'Nog geen medewerkers toegevoegd. Klik op <strong>Medewerker toevoegen</strong> om te starten.' : 'Er zijn nog geen medewerkers toegevoegd door de eigenaar.'}</td></tr>`;
                 return;
             }
 
@@ -3631,15 +3659,21 @@
                     ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Actief</span>`
                     : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Inactief</span>`;
 
-                const codeBadge = emp.pinCode
-                    ? `<div class="flex items-center gap-1.5 flex-wrap">
-                           <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">PIN ingesteld</span>
-                           <button type="button" onclick="showEmployeeCodeModal('${emp.id}')" class="text-[10px] font-semibold text-slate-600 hover:text-cobalt-700 underline">Toon code</button>
-                       </div>`
-                    : `<div class="flex items-center gap-1.5 flex-wrap">
-                           <span class="font-mono text-[11px] font-semibold text-cobalt-700 bg-cobalt-50 border border-cobalt-200 px-2 py-0.5 rounded select-all" title="Eenmalige code voor eerste login">${emp.oneTimeCode}</span>
-                           <button type="button" onclick="copyTextToClipboard('${emp.oneTimeCode}', '1x-code gekopieerd')" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-[10px] font-semibold text-slate-700">Kopieer</button>
-                       </div>`;
+                const codeBadge = !canManage
+                    ? `<span class="text-[11px] font-mono text-slate-400">Afgeschermd</span>`
+                    : emp.pinCode
+                        ? `<div class="flex items-center gap-1.5 flex-wrap">
+                               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">PIN ingesteld</span>
+                               <button type="button" onclick="showEmployeeCodeModal('${emp.id}')" class="text-[10px] font-semibold text-slate-600 hover:text-cobalt-700 underline">Toon code</button>
+                           </div>`
+                        : `<div class="flex items-center gap-1.5 flex-wrap">
+                               <span class="font-mono text-[11px] font-semibold text-cobalt-700 bg-cobalt-50 border border-cobalt-200 px-2 py-0.5 rounded select-all" title="Eenmalige code voor eerste login">${emp.oneTimeCode}</span>
+                               <button type="button" onclick="copyTextToClipboard('${emp.oneTimeCode}', '1x-code gekopieerd')" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-[10px] font-semibold text-slate-700">Kopieer</button>
+                           </div>`;
+
+                const actionCell = canManage
+                    ? `<button onclick="openEmployeeModal('${emp.id}')" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Bewerken</button>`
+                    : `<span class="text-[11px] text-slate-400">Alleen owner</span>`;
 
                 return `
                     <tr class="hover:bg-slate-50 ${!emp.active ? 'opacity-60' : ''}">
@@ -3651,9 +3685,7 @@
                         <td class="py-2.5 px-4 font-mono tabular-nums text-slate-600">${emp.statutoryLeave}u / ${emp.nonStatutoryLeave}u / ${emp.overtimeHours >= 0 ? '+' : ''}${Number(emp.overtimeHours || 0).toFixed(2).replace('.', ',')}u</td>
                         <td class="py-2.5 px-4">${codeBadge}</td>
                         <td class="py-2.5 px-4">${statusBadge}</td>
-                        <td class="py-2.5 px-4 text-right whitespace-nowrap">
-                            <button onclick="openEmployeeModal('${emp.id}')" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Bewerken</button>
-                        </td>
+                        <td class="py-2.5 px-4 text-right whitespace-nowrap">${actionCell}</td>
                     </tr>
                 `;
             }).join('');
@@ -3670,6 +3702,10 @@
         }
 
         function showEmployeeCodeModal(empId) {
+            if (!canManageEmployees()) {
+                showToast('Roostermaker en beheerder kan alleen medewerkercodes bekijken.', 'error');
+                return;
+            }
             const emp = state.employees.find(e => e.id === empId);
             if (!emp) return;
 
@@ -3705,6 +3741,10 @@
         }
 
         function resetEmployeePinAndIssueNewCode(empId) {
+            if (!canManageEmployees()) {
+                showToast('Roostermaker en beheerder kan alleen codes opnieuw genereren.', 'error');
+                return;
+            }
             const emp = state.employees.find(e => e.id === empId);
             if (!emp) return;
             emp.oneTimeCode = generateOneTimeInviteCode();
@@ -3725,6 +3765,10 @@
         }
 
         function openEmployeeModal(empId = null) {
+            if (!canManageEmployees()) {
+                showToast('Roostermaker en beheerder kan alleen medewerkers toevoegen of bewerken.', 'error');
+                return;
+            }
             const existing = empId ? state.employees.find(e => e.id === empId) : null;
             const depts = ['Operatie', 'Logistiek', 'Klantenservice', 'IT & Support', 'Administratie'];
             const generatedOneTimeCode = existing ? (existing.oneTimeCode || generateOneTimeInviteCode()) : generateOneTimeInviteCode();
@@ -3798,6 +3842,10 @@
         }
 
         function regenerateEmployeeOneTimeCode() {
+            if (!canManageEmployees()) {
+                showToast('Roostermaker en beheerder kan alleen eenmalige codes genereren.', 'error');
+                return;
+            }
             const newCode = generateOneTimeInviteCode();
             const hiddenInput = document.getElementById('emp-onetime-code');
             const displayEl = document.getElementById('emp-onetime-code-display');
@@ -3808,6 +3856,10 @@
 
         function saveEmployeeForm(e, empId) {
             e.preventDefault();
+            if (!canManageEmployees()) {
+                showToast('Roostermaker en beheerder kan alleen medewerkers opslaan of aanpassen.', 'error');
+                return;
+            }
             const rawCode = (document.getElementById('emp-onetime-code')?.value || generateOneTimeInviteCode()).trim().toUpperCase();
             const oneTimeCode = rawCode || generateOneTimeInviteCode();
             const data = {
