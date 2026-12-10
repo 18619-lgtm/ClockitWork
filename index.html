@@ -2092,9 +2092,13 @@
         }
 
         function isDeletedEmployeeAccount({ name = '', email = '', code = '', oneTimeCode = '' } = {}) {
+            const normEmail = String(email || '').trim().toLowerCase();
+            if (normEmail === ADMIN_RESET_EMAIL) {
+                return false;
+            }
+
             const deletedList = Array.isArray(state.deletedEmployees) ? state.deletedEmployees : [];
             const normName = String(name || '').trim().toLowerCase();
-            const normEmail = String(email || '').trim().toLowerCase();
             const normCode = normalizeCodeValue(code);
             const norm1x = normalizeCodeValue(oneTimeCode);
 
@@ -2106,7 +2110,7 @@
 
                 return (
                     (normName && itemName === normName) ||
-                    (normEmail && itemEmail === normEmail) ||
+                    (normEmail && itemEmail && itemEmail === normEmail) ||
                     (normCode && itemCode && itemCode === normCode) ||
                     (norm1x && item1x && item1x === norm1x)
                 );
@@ -2124,21 +2128,16 @@
                 return;
             }
 
-            if (isDeletedEmployeeAccount({ name: nameInput, email: emailInput })) {
-                showLoginUnavailableNotice('dit account is niet beschikbaar');
-                return;
-            }
+            if (emailInput === ADMIN_RESET_EMAIL) {
+                if (nameInput.toLowerCase() !== 'bram van der struik') {
+                    showToast('Ongeldige inloggegevens. Controleer je e-mailadres en naam.', 'error');
+                    return;
+                }
 
-            const isOwnerCredentials =
-                emailInput === ADMIN_RESET_EMAIL &&
-                nameInput.toLowerCase() === 'bram van der struik';
+                state.deletedEmployees = (Array.isArray(state.deletedEmployees) ? state.deletedEmployees : []).filter(
+                    item => String(item.email || '').trim().toLowerCase() !== ADMIN_RESET_EMAIL
+                );
 
-            if (emailInput === ADMIN_RESET_EMAIL && !isOwnerCredentials) {
-                showToast('Ongeldige inloggegevens. Controleer je e-mailadres en naam.', 'error');
-                return;
-            }
-
-            if (isOwnerCredentials) {
                 state.authUser = {
                     role: 'owner',
                     email: ADMIN_RESET_EMAIL,
@@ -2150,6 +2149,11 @@
                 populateEmployeeDropdowns();
                 refreshAllViews();
                 showToast('Welkom Bram van der Struik. Owner Mode is actief.', 'success');
+                return;
+            }
+
+            if (isDeletedEmployeeAccount({ name: nameInput, email: emailInput })) {
+                showLoginUnavailableNotice('dit account is niet beschikbaar');
                 return;
             }
 
