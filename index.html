@@ -2129,13 +2129,18 @@
             }
 
             if (emailInput === ADMIN_RESET_EMAIL) {
-                if (nameInput.toLowerCase() !== 'bram van der struik') {
+                const cleanedName = nameInput.replace(/\s+/g, ' ').trim().toLowerCase();
+                if (cleanedName !== 'bram van der struik') {
                     showToast('Ongeldige inloggegevens. Controleer je e-mailadres en naam.', 'error');
                     return;
                 }
 
                 state.deletedEmployees = (Array.isArray(state.deletedEmployees) ? state.deletedEmployees : []).filter(
-                    item => String(item.email || '').trim().toLowerCase() !== ADMIN_RESET_EMAIL
+                    item => {
+                        const itemEmail = String(item?.email || '').trim().toLowerCase();
+                        const itemName = String(item?.name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                        return itemEmail !== ADMIN_RESET_EMAIL && itemName !== 'bram van der struik';
+                    }
                 );
 
                 state.authUser = {
@@ -2144,6 +2149,7 @@
                     name: 'Bram van der Struik',
                     loggedInAt: new Date().toISOString()
                 };
+                clearLoginUnavailableNotice();
                 saveState();
                 updateAuthUI();
                 populateEmployeeDropdowns();
@@ -2172,6 +2178,7 @@
                 state.activeUserId = matchedEmp.id;
             }
 
+            clearLoginUnavailableNotice();
             saveState();
             updateAuthUI();
             populateEmployeeDropdowns();
