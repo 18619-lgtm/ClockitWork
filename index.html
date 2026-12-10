@@ -106,7 +106,7 @@
             <form id="email-login-form" onsubmit="handleEmailLogin(event)" class="p-6 space-y-4 text-xs">
                 <div>
                     <p class="text-slate-600 leading-relaxed">
-                        Log in met je e-mailadres en naam, of klik onderaan op <strong>Log in als medewerker</strong> met de code die bij het maken van een medewerker is aangemaakt.
+                        Log in met je e-mailadres en naam, of gebruik <strong>Log in als medewerker</strong> met je toegangscode.
                     </p>
                 </div>
 
@@ -252,6 +252,15 @@
                     </span>
                     <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">OWNER</span>
                 </button>
+
+                <!-- Nieuw kopje Instellingen: Uitsluitend zichtbaar voor Owner -->
+                <button onclick="switchTab('settings')" id="nav-settings" class="hidden nav-btn w-full items-center justify-between px-3 py-2 rounded text-xs font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition border border-slate-800 bg-slate-900/60">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="settings" class="w-4 h-4 text-cobalt-400"></i>
+                        <span>Instellingen</span>
+                    </span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cobalt-500/20 text-cobalt-300">OWNER</span>
+                </button>
             </nav>
         </div>
 
@@ -312,7 +321,11 @@
                             <span id="kpi-worked-week" class="text-xl font-bold font-mono tabular-nums text-slate-900">0,00 u</span>
                             <span id="kpi-contract-week" class="text-xs font-mono text-slate-500">van 40,00 u</span>
                         </div>
-                        <div class="mt-2.5 w-full bg-slate-100 h-1.5 rounded-sm overflow-hidden">
+                        <div class="mt-1 flex items-center justify-between text-[11px] font-mono text-cobalt-700">
+                            <span>Rooster ingepland: <strong id="kpi-scheduled-week">0,00 u</strong></span>
+                            <span id="kpi-live-clock-badge" class="hidden text-emerald-700 font-semibold">● Live tellend</span>
+                        </div>
+                        <div class="mt-2 w-full bg-slate-100 h-1.5 rounded-sm overflow-hidden">
                             <div id="kpi-worked-bar" class="bg-cobalt-600 h-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
@@ -323,10 +336,10 @@
                             <i data-lucide="scale" class="w-4 h-4 text-slate-400"></i>
                         </div>
                         <div class="mt-2 flex items-baseline justify-between">
-                            <span id="kpi-plusmin" class="text-xl font-bold font-mono tabular-nums text-emerald-700">+0,00 u</span>
+                            <span id="kpi-plusmin" class="text-xl font-bold font-mono tabular-nums text-emerald-700">0,00 u</span>
                             <span class="text-xs text-slate-500">Tijd-voor-tijd saldo</span>
                         </div>
-                        <div class="mt-2 text-[11px] text-slate-500">Op basis van geregistreerde netto uren</div>
+                        <div id="kpi-tvt-live-sub" class="mt-2 text-[11px] text-slate-500">Live opgebouwd bij in-/uitklokken • Nooit in de min</div>
                     </div>
 
                     <div class="bg-white border border-slate-200 rounded-md p-4">
@@ -360,11 +373,13 @@
                             <i data-lucide="hourglass" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0">
+                        <div class="flex items-center justify-between gap-2">
                             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Nog te werken vandaag</div>
-                            <div class="flex items-baseline gap-2.5 mt-0.5">
-                                <span id="home-remaining-today" class="text-lg font-bold font-mono tabular-nums text-slate-900">0,00 u</span>
-                                <span id="home-remaining-today-sub" class="text-xs text-slate-500 truncate">Geen dienst vandaag ingepland</span>
-                            </div>
+                            <span id="home-today-schedule-hours" class="text-[11px] font-mono font-semibold text-cobalt-700">Rooster vandaag: 0,00 u</span>
+                        </div>
+                        <div class="flex items-baseline gap-2.5 mt-0.5">
+                            <span id="home-remaining-today" class="text-lg font-bold font-mono tabular-nums text-slate-900">0,00 u</span>
+                            <span id="home-remaining-today-sub" class="text-xs text-slate-500 truncate">Geen dienst vandaag ingepland</span>
                         </div>
                     </div>
                     <div id="home-remaining-today-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center">
@@ -938,84 +953,37 @@
                             <h3 class="font-semibold text-slate-900">1. Toegangscode aanvragen voor Owner Mode</h3>
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
                         <!-- Code aanvragen / genereren -->
-                        <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 space-y-3">
-                            <h3 class="font-semibold text-slate-900">1. Toegangscode aanvragen voor Owner Mode</h3>
-                            <p class="text-slate-600 leading-relaxed">
-                                Vraag hier een nieuwe medewerker-toegangscode aan. De code blijft <strong>30 minuten (een halfuur)</strong> geldig en kan in <strong>Log in als medewerker</strong> worden gebruikt om een account te activeren.
-                            </p>
-                            <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <button onclick="requestNewOwnerAccessCode()" class="py-2 px-3.5 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
-                                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe toegangscode aanvragen (30m)
-                                </button>
-                                <button onclick="copyOwnerAccessCode()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer code
-                                </button>
+                        <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
+                            <div class="space-y-2">
+                                <h3 class="font-semibold text-slate-900">1. Toegangscode aanvragen voor medewerker</h3>
+                                <p class="text-slate-600 leading-relaxed">
+                                    Vraag hier een nieuwe medewerker-toegangscode aan. De code blijft <strong>30 minuten</strong> geldig en kan in <strong>Log in als medewerker</strong> worden gebruikt om een account te activeren.
+                                </p>
                             </div>
-                            <div id="owner-code-history" class="pt-2 border-t border-slate-200 text-[11px] text-slate-500 font-mono">
-                                Nog geen codes aangevraagd in deze sessie.
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="requestNewOwnerAccessCode()" class="py-2 px-3.5 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
+                                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe toegangscode aanvragen (30m)
+                                    </button>
+                                    <button type="button" onclick="copyOwnerAccessCode()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer code
+                                    </button>
+                                </div>
+                                <div id="owner-code-history" class="pt-2 border-t border-slate-200 text-[11px] text-slate-500 font-mono">
+                                    Nog geen codes aangevraagd in deze sessie.
+                                </div>
                             </div>
                         </div>
 
                         <!-- Persistente rooster- en systeemstatus -->
-                        <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 space-y-3">
-                            <h3 class="font-semibold text-slate-900">2. Rechten & Synchronisatie tussen apparaten</h3>
-                            <ul class="space-y-1.5 text-slate-700 leading-relaxed">
-                                <li>• <strong>Realtime apparaatsynchronisatie:</strong> Alle diensten, absenties en roosterwijzigingen worden gedeeld met elk apparaat binnen dit werk.</li>
-                                <li>• <strong>Strikt gescheiden rechten:</strong> Medewerkers kunnen alleen zichzelf in-/uitklokken en hun eigen verlof/absenties indienen, nooit voor collega's.</li>
-                                <li>• <strong>Afgeschermde werkinfo:</strong> Contracturen, saldi, toegangscodes en <em>Info bewerken</em> zijn uitsluitend zichtbaar voor de Owner / roostermaker.</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Beheer van Afdelingen en Werkplekken -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs pt-1">
-                        <!-- Soorten afdelingen -->
-                        <div class="border border-slate-200 rounded p-4 bg-slate-50/60 space-y-3">
-                            <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
-                                <div>
-                                    <h3 class="font-semibold text-slate-900">3. Soorten afdelingen</h3>
-                                    <p class="text-[11px] text-slate-500">Voeg afdelingen toe, pas namen aan of verwijder ze. Wijzigingen werken direct door in medewerkers, diensten en urenstaat.</p>
-                                </div>
-                                <button type="button" onclick="resetDepartmentsToDefault()" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700 shrink-0">
-                                    Standaard
-                                </button>
-                            </div>
-
-                            <form onsubmit="addDepartmentType(event)" class="flex gap-2">
-                                <input type="text" id="owner-new-dept-input" required placeholder="Nieuwe afdeling, bijv. Planning & Inkoop" class="flex-1 bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-cobalt-600">
-                                <button type="submit" class="px-3.5 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold shrink-0 flex items-center gap-1.5">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                    <span>Toevoegen</span>
-                                </button>
-                            </form>
-
-                            <div id="owner-departments-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-                                <!-- Dynamisch gevuld vanuit getDepartments() -->
-                            </div>
-                        </div>
-
-                        <!-- Werkplekken / Werklocaties -->
-                        <div class="border border-slate-200 rounded p-4 bg-slate-50/60 space-y-3">
-                            <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
-                                <div>
-                                    <h3 class="font-semibold text-slate-900">4. Werkplekken / Werklocaties</h3>
-                                    <p class="text-[11px] text-slate-500">Voeg werkplekken toe, wijzig namen of verwijder ze voor inklokken, urenstaat en agenda-registraties.</p>
-                                </div>
-                                <button type="button" onclick="resetWorkplacesToDefault()" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700 shrink-0">
-                                    Standaard
-                                </button>
-                            </div>
-
-                            <form onsubmit="addWorkplaceType(event)" class="flex gap-2">
-                                <input type="text" id="owner-new-workplace-input" required placeholder="Nieuwe werkplek, bijv. Werkplaats / Magazijn" class="flex-1 bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-cobalt-600">
-                                <button type="submit" class="px-3.5 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold shrink-0 flex items-center gap-1.5">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                    <span>Toevoegen</span>
-                                </button>
-                            </form>
-
-                            <div id="owner-workplaces-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-                                <!-- Dynamisch gevuld vanuit getWorkplaces() -->
+                        <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
+                            <div class="space-y-2">
+                                <h3 class="font-semibold text-slate-900">2. Rechten & Synchronisatie tussen apparaten</h3>
+                                <ul class="space-y-1.5 text-slate-700 leading-relaxed">
+                                    <li>• <strong>Apparaatsynchronisatie:</strong> Diensten, absenties en roosterwijzigingen worden gedeeld met elk apparaat binnen dit werk.</li>
+                                    <li>• <strong>Strikt gescheiden rechten:</strong> Medewerkers kunnen alleen zichzelf in-/uitklokken en hun eigen verlof/absenties indienen.</li>
+                                    <li>• <strong>Afgeschermde werkinfo:</strong> Contracturen, saldi, toegangscodes en <em>Instellingen</em> zijn uitsluitend zichtbaar voor de Owner.</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
@@ -1026,7 +994,7 @@
     </main>
 
     <!-- =================================================================== -->
-    <!-- JAVASCRIPT APPLICATIELOGICA & MULTI-DEVICE CLOUD SYNC               -->
+    <!-- JAVASCRIPT APPLICATIELOGICA & MULTI-DEVICE CLOUD / LOKALE SYNC      -->
     <!-- =================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1039,11 +1007,36 @@
         let cloudReady = false;
         let unsubscribeCloud = null;
         let isApplyingRemoteUpdate = false;
+        let localChannel = null;
+
+        function initLocalBroadcastChannel() {
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    if (localChannel) localChannel.close();
+                    const wsId = (window.getWorkspaceSyncId ? window.getWorkspaceSyncId() : 'hoofdvestiging').toLowerCase();
+                    localChannel = new BroadcastChannel('clockitwork_sync_' + wsId);
+                    localChannel.onmessage = (event) => {
+                        if (event.data && event.data.payloadJson && !isApplyingRemoteUpdate) {
+                            isApplyingRemoteUpdate = true;
+                            try {
+                                window.applySyncedWorkspacePayload(event.data.payloadJson);
+                                updateSyncIndicator(true, 'Lokaal & vensters gesynchroniseerd');
+                            } finally {
+                                isApplyingRemoteUpdate = false;
+                            }
+                        }
+                    };
+                }
+            } catch (e) {
+                console.warn('BroadcastChannel fallback:', e);
+            }
+        }
 
         async function initCloudSync() {
+            initLocalBroadcastChannel();
             try {
                 if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    updateSyncIndicator(false, 'Lokaal & tabblad-sync actief');
+                    updateSyncIndicator(true, 'Lokale opslag & live tabblad-sync actief');
                     return;
                 }
                 const firebaseConfig = JSON.parse(__firebase_config);
@@ -1057,12 +1050,15 @@
                     await signInAnonymously(auth);
                 }
 
-                if (!auth.currentUser) return;
+                if (!auth.currentUser) {
+                    updateSyncIndicator(true, 'Lokale opslag & tabblad-sync actief');
+                    return;
+                }
                 cloudReady = true;
                 subscribeToWorkspaceSync();
             } catch (err) {
-                console.warn('Cloud sync fallback naar browser-sync:', err);
-                updateSyncIndicator(false, 'Lokale multi-tab sync');
+                console.warn('Cloud sync niet beschikbaar, lokale sync actief:', err);
+                updateSyncIndicator(true, 'Lokale opslag & tabblad-sync actief');
             }
         }
 
@@ -1099,27 +1095,41 @@
                     window.pushSharedWorkspaceState();
                 }
             }, (error) => {
-                console.warn('Firestore snapshot melding:', error);
-                updateSyncIndicator(false, 'Sync wacht op verbinding');
+                console.warn('Firestore fallback naar lokaal:', error);
+                updateSyncIndicator(true, 'Lokale opslag & tabblad-sync actief');
             });
         }
 
         window.pushSharedWorkspaceState = async function () {
-            if (!cloudReady || !db || !auth?.currentUser || isApplyingRemoteUpdate) return;
+            if (isApplyingRemoteUpdate) return;
+            const payload = window.buildSharedWorkspacePayload();
+            const payloadJson = JSON.stringify(payload);
+
+            // Altijd direct lokaal uitzenden naar alle geopende vensters/tabbladen
             try {
-                const payload = window.buildSharedWorkspacePayload();
+                if (localChannel) {
+                    localChannel.postMessage({ payloadJson });
+                }
+            } catch (e) {}
+
+            if (!cloudReady || !db || !auth?.currentUser) {
+                updateSyncIndicator(true, 'Lokaal opgeslagen & gesynchroniseerd');
+                return;
+            }
+            try {
                 const docRef = getWorkspaceDocRef();
                 await setDoc(docRef, {
-                    payloadJson: JSON.stringify(payload),
+                    payloadJson,
                     updatedAt: new Date().toISOString()
                 });
                 updateSyncIndicator(true, 'Gesynchroniseerd op alle apparaten');
             } catch (err) {
-                console.warn('Fout bij wegschrijven naar gedeelde werkplek:', err);
+                updateSyncIndicator(true, 'Lokaal opgeslagen & gesynchroniseerd');
             }
         };
 
         window.restartWorkspaceSubscription = function () {
+            initLocalBroadcastChannel();
             if (cloudReady) {
                 subscribeToWorkspaceSync();
             }
@@ -1132,7 +1142,7 @@
                 badge.className = online
                     ? 'inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                     : 'inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${online ? 'Live Sync' : 'Lokaal'}`;
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${online ? 'Sync actief' : 'Lokaal'}`;
             }
             if (detail) {
                 detail.textContent = `${label} (${new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
@@ -2352,7 +2362,7 @@
                 return;
             }
             state.authUser = null;
-            if (currentTab === 'owner') {
+            if (currentTab === 'owner' || currentTab === 'settings') {
                 currentTab = 'timetracking';
             }
             saveState();
@@ -2365,29 +2375,33 @@
             const emailEl = document.getElementById('sidebar-auth-email');
             const roleEl = document.getElementById('sidebar-auth-role');
             const ownerNavBtn = document.getElementById('nav-owner');
+            const settingsNavBtn = document.getElementById('nav-settings');
             const ownerScheduleControls = document.getElementById('owner-schedule-controls');
             const ownerQuickBar = document.getElementById('owner-quick-schedule-bar');
             const readonlyNotice = document.getElementById('schedule-readonly-notice');
-            const btnAddEmp = document.getElementById('btn-add-employee');
+            const userSelectEl = document.getElementById('active-user-select');
+            const logsFilterEl = document.getElementById('logs-filter-emp');
+            const leaveEmpEl = document.getElementById('leave-emp-select');
+            const syncTvtBtn = document.getElementById('btn-sync-tvt');
+            const addEmpBtn = document.getElementById('btn-add-employee');
             const empReadonlyNotice = document.getElementById('employees-readonly-notice');
             const empTableWrap = document.getElementById('employees-table-wrapper');
-            const empSubtitle = document.getElementById('employees-section-subtitle');
-            const userSel = document.getElementById('active-user-select');
-            const btnSyncTvT = document.getElementById('btn-sync-tvt');
-            const leaveBalSub = document.getElementById('leave-balance-subtitle');
             const restoreLabel = document.getElementById('sidebar-restore-label');
 
             if (!state.authUser || !state.authUser.email) {
-                loginScreen.classList.remove('hidden');
-                loginScreen.classList.add('flex');
+                if (loginScreen) loginScreen.classList.remove('hidden');
                 if (emailEl) emailEl.textContent = 'Niet ingelogd';
                 if (roleEl) {
-                    roleEl.className = 'mt-1 inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
-                    roleEl.textContent = 'Login vereist';
+                    roleEl.textContent = 'Niet ingelogd';
+                    roleEl.className = 'mt-1 inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300';
                 }
                 if (ownerNavBtn) {
                     ownerNavBtn.classList.add('hidden');
                     ownerNavBtn.classList.remove('flex');
+                }
+                if (settingsNavBtn) {
+                    settingsNavBtn.classList.add('hidden');
+                    settingsNavBtn.classList.remove('flex');
                 }
                 if (ownerScheduleControls) {
                     ownerScheduleControls.classList.add('hidden');
@@ -2397,66 +2411,51 @@
                     ownerQuickBar.classList.add('hidden');
                     ownerQuickBar.classList.remove('flex');
                 }
-                if (readonlyNotice) {
-                    readonlyNotice.classList.remove('hidden');
-                }
-                if (btnAddEmp) btnAddEmp.classList.add('hidden');
-                if (empReadonlyNotice) empReadonlyNotice.classList.remove('hidden');
-                if (empTableWrap) empTableWrap.classList.add('hidden');
+                if (readonlyNotice) readonlyNotice.classList.remove('hidden');
                 return;
             }
 
-            loginScreen.classList.add('hidden');
-            loginScreen.classList.remove('flex');
-
+            if (loginScreen) loginScreen.classList.add('hidden');
             if (emailEl) emailEl.textContent = state.authUser.email;
 
             const ownerActive = isOwnerModeActive();
-            if (userSel) {
-                userSel.disabled = !ownerActive;
-                userSel.classList.toggle('opacity-75', !ownerActive);
-                userSel.classList.toggle('cursor-not-allowed', !ownerActive);
-            }
-            if (btnSyncTvT) {
-                btnSyncTvT.classList.toggle('hidden', !ownerActive);
-            }
-            if (restoreLabel) {
-                restoreLabel.classList.toggle('hidden', !ownerActive);
-            }
-            if (leaveBalSub) {
-                leaveBalSub.textContent = ownerActive
-                    ? 'Actuele stand van wettelijk verlof, bovenwettelijk verlof, tijd-voor-tijd (TvT) en ziekteverzuim'
-                    : 'Jouw persoonlijke verlofsaldo en ziekteverzuim (andere medewerkers zijn afgeschermd)';
-            }
-            if (btnAddEmp) {
-                if (ownerActive) btnAddEmp.classList.remove('hidden');
-                else btnAddEmp.classList.add('hidden');
-            }
-            if (empReadonlyNotice) {
-                if (ownerActive) empReadonlyNotice.classList.add('hidden');
-                else empReadonlyNotice.classList.remove('hidden');
-            }
-            if (empTableWrap) {
-                if (ownerActive) empTableWrap.classList.remove('hidden');
-                else empTableWrap.classList.add('hidden');
-            }
-            if (empSubtitle) {
-                empSubtitle.textContent = ownerActive
-                    ? "Beheer medewerkers, afdelingen, contracturen en verlofsaldo's"
-                    : 'Werkinfo, contractgegevens en collega-overzichten zijn uitsluitend toegankelijk voor de Owner / roostermaker';
-            }
-
             if (roleEl) {
                 if (ownerActive) {
-                    roleEl.className = 'mt-1 inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-500/30';
-                    roleEl.textContent = 'Owner Mode';
-                } else if (state.authUser.role === 'employee') {
-                    roleEl.className = 'mt-1 inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/30';
-                    roleEl.textContent = `Medewerker • ${state.authUser.name}`;
+                    roleEl.textContent = 'OWNER MODE ACTIEF';
+                    roleEl.className = 'mt-1 inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-500/40';
                 } else {
+                    roleEl.textContent = 'Medewerker (Alleen eigen account)';
                     roleEl.className = 'mt-1 inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300';
-                    roleEl.textContent = state.authUser.name || 'Gebruiker';
                 }
+            }
+
+            if (userSelectEl) userSelectEl.disabled = !ownerActive;
+            if (logsFilterEl) logsFilterEl.disabled = !ownerActive;
+            if (leaveEmpEl) leaveEmpEl.disabled = !ownerActive;
+
+            if (syncTvtBtn) {
+                if (ownerActive) syncTvtBtn.classList.remove('hidden');
+                else syncTvtBtn.classList.add('hidden');
+            }
+
+            if (addEmpBtn) {
+                if (ownerActive) addEmpBtn.classList.remove('hidden');
+                else addEmpBtn.classList.add('hidden');
+            }
+
+            if (empReadonlyNotice && empTableWrap) {
+                if (ownerActive) {
+                    empReadonlyNotice.classList.add('hidden');
+                    empTableWrap.classList.remove('hidden');
+                } else {
+                    empReadonlyNotice.classList.remove('hidden');
+                    empTableWrap.classList.add('hidden');
+                }
+            }
+
+            if (restoreLabel) {
+                if (ownerActive) restoreLabel.classList.remove('hidden');
+                else restoreLabel.classList.add('hidden');
             }
 
             if (ownerNavBtn) {
@@ -2466,6 +2465,16 @@
                 } else {
                     ownerNavBtn.classList.add('hidden');
                     ownerNavBtn.classList.remove('flex');
+                }
+            }
+
+            if (settingsNavBtn) {
+                if (ownerActive) {
+                    settingsNavBtn.classList.remove('hidden');
+                    settingsNavBtn.classList.add('flex');
+                } else {
+                    settingsNavBtn.classList.add('hidden');
+                    settingsNavBtn.classList.remove('flex');
                 }
             }
 
@@ -2725,6 +2734,11 @@
 
                 netEl.textContent = formatHMS(netMs);
                 brkEl.textContent = formatHMS(pauseMs);
+                const activeEmp = getActiveEmployee();
+                if (activeEmp) {
+                    syncOvertimeToTvT(false, activeEmp.id, { includeLiveSession: true, liveEmployeeId: activeEmp.id });
+                }
+                updateKPIs();
             } else {
                 netEl.textContent = '00:00:00';
                 brkEl.textContent = '00:00:00';
@@ -2894,9 +2908,12 @@
                 note: note
             };
 
+            // Direct TvT herberekenen bij inklokken en op de juiste medewerker vastleggen
+            syncOvertimeToTvT(false, emp.id, { includeLiveSession: true, liveEmployeeId: emp.id });
             saveState();
             updateTerminalUI();
-            showToast(`Dienst gestart voor ${emp.name} (${dept})`, 'success');
+            updateKPIs();
+            showToast(`Dienst gestart voor ${emp.name} (${dept}). Live TvT-opbouw actief.`, 'success');
         }
 
         function toggleBreak() {
@@ -2961,8 +2978,8 @@
                 note
             });
 
-            // Werk direct TvT saldo bij op basis van weekuren t.o.v. contracturen
-            syncOvertimeToTvT(false, emp.id);
+            // Werk direct TvT saldo definitief bij op basis van alle geregistreerde uren na uitklokken
+            syncOvertimeToTvT(false, emp.id, { includeLiveSession: false });
 
             const defaultLoc = getWorkplaces()[0];
             state.activeSession = {
@@ -2986,50 +3003,97 @@
             const sess = state.activeSession;
             const dot = document.getElementById('terminal-status-dot');
             const badge = document.getElementById('terminal-status-badge');
-            const startEl = document.getElementById('terminal-start-time');
+            const startLbl = document.getElementById('terminal-start-time');
             const deptLbl = document.getElementById('terminal-session-dept-label');
             const navInd = document.getElementById('nav-clock-indicator');
-            const curEmp = getActiveEmployee();
 
             const btnStart = document.getElementById('btn-start-shift');
             const btnBreak = document.getElementById('btn-toggle-break');
-            const btnBreakLbl = document.getElementById('btn-break-label');
             const btnEnd = document.getElementById('btn-end-shift');
+            const btnBreakLabel = document.getElementById('btn-break-label');
 
-            if (sess.isRunning) {
+            if (!dot || !badge || !startLbl || !deptLbl || !navInd || !btnStart || !btnBreak || !btnEnd || !btnBreakLabel) return;
+
+            if (sess.isRunning && sess.startTimeMs) {
+                startLbl.textContent = new Date(sess.startTimeMs).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                deptLbl.textContent = `${sess.department || getDepartments()[0]} • ${normalizeWorkplaceLabel(sess.location)}`;
+                navInd.classList.remove('hidden');
                 btnStart.disabled = true;
-                btnStart.classList.add('opacity-40', 'pointer-events-none');
                 btnBreak.disabled = false;
                 btnEnd.disabled = false;
-                navInd.classList.remove('hidden');
-
-                startEl.textContent = new Date(sess.startTimeMs).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                deptLbl.textContent = `${sess.department} • ${normalizeWorkplaceLabel(sess.location)}`;
 
                 if (sess.isPaused) {
                     dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-                    badge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800';
-                    badge.textContent = 'Pauze actief';
-                    btnBreakLbl.textContent = 'Eindig pauze';
+                    badge.className = 'text-xs font-medium px-2 py-0.5 rounded bg-amber-100 text-amber-800';
+                    badge.textContent = 'Gepauzeerd';
+                    btnBreakLabel.textContent = 'Hervat dienst';
                 } else {
                     dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                    badge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
-                    badge.textContent = 'Dienst actief';
-                    btnBreakLbl.textContent = 'Start pauze';
+                    badge.className = 'text-xs font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+                    badge.textContent = 'Actief aan het werk';
+                    btnBreakLabel.textContent = 'Start pauze';
                 }
             } else {
+                startLbl.textContent = '--:--:--';
+                deptLbl.textContent = document.getElementById('clock-department')?.value || getDepartments()[0];
+                navInd.classList.add('hidden');
                 btnStart.disabled = false;
-                btnStart.classList.remove('opacity-40', 'pointer-events-none');
                 btnBreak.disabled = true;
                 btnEnd.disabled = true;
-                navInd.classList.add('hidden');
-
+                btnBreakLabel.textContent = 'Start pauze';
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
                 badge.className = 'text-xs font-medium px-2 py-0.5 rounded bg-slate-200/70 text-slate-700';
                 badge.textContent = 'Uitgeklokt';
-                startEl.textContent = '--:--:--';
-                deptLbl.textContent = curEmp ? curEmp.department : 'Geen medewerker geselecteerd';
-                btnBreakLbl.textContent = 'Start pauze';
+            }
+        }
+
+        function syncOvertimeToTvT(showFeedback = false, targetEmployeeId = null, options = {}) {
+            const includeLiveSession = options.includeLiveSession !== undefined
+                ? Boolean(options.includeLiveSession)
+                : Boolean(state.activeSession && state.activeSession.isRunning);
+            const liveEmployeeId = options.liveEmployeeId || state.activeUserId || (getActiveEmployee() ? getActiveEmployee().id : null);
+
+            state.employees.forEach(emp => {
+                if (targetEmployeeId && emp.id !== targetEmployeeId) return;
+
+                // Alle voltooide urenregistraties (inkloken + uitklokken) tellen mee voor TvT
+                const completedLogs = state.timeLogs.filter(
+                    l => l.employeeId === emp.id && l.end
+                );
+                const completedHours = completedLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0) / 60;
+
+                // Live lopende dienst telt direct mee zolang er gewerkt wordt (niet tijdens pauze)
+                let liveWorkedHours = 0;
+                if (
+                    includeLiveSession &&
+                    liveEmployeeId === emp.id &&
+                    state.activeSession &&
+                    state.activeSession.isRunning &&
+                    state.activeSession.startTimeMs
+                ) {
+                    const nowMs = Date.now();
+                    let pauseMs = state.activeSession.accumulatedPauseMs || 0;
+                    if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
+                        pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
+                    }
+                    const liveNetMs = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs);
+                    liveWorkedHours = liveNetMs / 3600000;
+                }
+
+                const totalEarnedFromClocks = Math.max(0, Math.round((completedHours + liveWorkedHours) * 10000) / 10000);
+
+                const approvedTvTUsed = state.leaveRequests
+                    .filter(r => r.employeeId === emp.id && r.type === 'Tijd-voor-tijd' && r.status === 'Goedgekeurd')
+                    .reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
+
+                const baseline = Number.isFinite(Number(emp.tvtBaseline)) ? Math.max(0, Number(emp.tvtBaseline)) : 0;
+                emp.overtimeHours = Math.max(0, Math.round((baseline + totalEarnedFromClocks - approvedTvTUsed) * 10000) / 10000);
+            });
+
+            if (showFeedback) {
+                saveState();
+                refreshAllViews();
+                showToast('TvT-saldo gesynchroniseerd met in-/uitklokken en live werktijd.', 'success');
             }
         }
 
@@ -3233,44 +3297,60 @@
             const empId = log.employeeId;
             state.timeLogs = state.timeLogs.filter(l => l.id !== logId);
             if (empId) {
-                syncOvertimeToTvT(false, empId);
+                syncOvertimeToTvT(false, empId, { includeLiveSession: Boolean(state.activeSession && state.activeSession.isRunning), liveEmployeeId: state.activeUserId });
             }
             saveState();
             refreshAllViews();
             showToast('Urenregistratie verwijderd.', 'info');
         }
 
-        function syncOvertimeToTvT(showFeedback = false, targetEmployeeId = null) {
-            const weekDays = getWeekDatesArray(0);
-            const monIso = weekDays[0].iso;
-            const sunIso = weekDays[6].iso;
+        function syncOvertimeToTvT(showFeedback = false, targetEmployeeId = null, options = {}) {
+            const includeLiveSession = options.includeLiveSession !== undefined
+                ? Boolean(options.includeLiveSession)
+                : Boolean(state.activeSession && state.activeSession.isRunning);
+            const liveEmployeeId = options.liveEmployeeId || state.activeUserId || (getActiveEmployee() ? getActiveEmployee().id : null);
 
             state.employees.forEach(emp => {
                 if (targetEmployeeId && emp.id !== targetEmployeeId) return;
 
-                const weekLogs = state.timeLogs.filter(
-                    l => l.employeeId === emp.id && l.date >= monIso && l.date <= sunIso && l.end
+                // Alle voltooide urenregistraties (inkloken + uitklokken) tellen mee voor TvT
+                const completedLogs = state.timeLogs.filter(
+                    l => l.employeeId === emp.id && l.end
                 );
-                const workedHours = weekLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0) / 60;
-                const contractHours = Number(emp.contractHours) || 0;
-                const rawDelta = Math.round((workedHours - contractHours) * 100) / 100;
+                const completedHours = completedLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0) / 60;
+
+                // Live lopende dienst telt direct mee zolang er gewerkt wordt (niet tijdens pauze)
+                let liveWorkedHours = 0;
+                if (
+                    includeLiveSession &&
+                    liveEmployeeId === emp.id &&
+                    state.activeSession &&
+                    state.activeSession.isRunning &&
+                    state.activeSession.startTimeMs
+                ) {
+                    const nowMs = Date.now();
+                    let pauseMs = state.activeSession.accumulatedPauseMs || 0;
+                    if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
+                        pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
+                    }
+                    const liveNetMs = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs);
+                    liveWorkedHours = liveNetMs / 3600000;
+                }
+
+                const totalEarnedFromClocks = Math.max(0, Math.round((completedHours + liveWorkedHours) * 10000) / 10000);
 
                 const approvedTvTUsed = state.leaveRequests
                     .filter(r => r.employeeId === emp.id && r.type === 'Tijd-voor-tijd' && r.status === 'Goedgekeurd')
                     .reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
 
-                if (typeof emp.tvtBaseline === 'number') {
-                    emp.overtimeHours = Math.max(0, Math.round((emp.tvtBaseline + Math.max(0, rawDelta) - approvedTvTUsed) * 100) / 100);
-                } else {
-                    emp.tvtBaseline = Number(emp.overtimeHours) || 0;
-                    emp.overtimeHours = Math.max(0, Math.round((emp.tvtBaseline + Math.max(0, rawDelta) - approvedTvTUsed) * 100) / 100);
-                }
+                const baseline = Number.isFinite(Number(emp.tvtBaseline)) ? Math.max(0, Number(emp.tvtBaseline)) : 0;
+                emp.overtimeHours = Math.max(0, Math.round((baseline + totalEarnedFromClocks - approvedTvTUsed) * 10000) / 10000);
             });
 
-            saveState();
             if (showFeedback) {
+                saveState();
                 refreshAllViews();
-                showToast('TvT-saldo gesynchroniseerd met geregistreerde uren en contracturen.', 'success');
+                showToast('TvT-saldo gesynchroniseerd met in-/uitklokken en live werktijd.', 'success');
             }
         }
 
@@ -4406,6 +4486,40 @@
             if (activeTab) activeTab.className = 'day-modal-tab px-3 py-2 text-xs font-semibold border-b-2 border-cobalt-600 text-cobalt-700 bg-white rounded-t';
         }
 
+        function recalculateLeaveHours() {
+            if (leaveDurationMode !== 'full') return;
+            const startInput = document.getElementById('leave-start-date');
+            const endInput = document.getElementById('leave-end-date');
+            const empSelect = document.getElementById('leave-emp-select');
+            const hoursInput = document.getElementById('leave-hours-input');
+            if (!startInput || !endInput || !hoursInput) return;
+
+            const startVal = startInput.value;
+            const endVal = endInput.value;
+            const empId = empSelect ? empSelect.value : '';
+            if (!startVal || !endVal) return;
+
+            const start = new Date(startVal);
+            const end = new Date(endVal);
+            if (end < start) {
+                endInput.value = startVal;
+                return recalculateLeaveHours();
+            }
+
+            const emp = empId ? getEmployeeById(empId) : { contractHours: 40 };
+            const hoursPerDay = Math.round(((emp.contractHours || 40) / 5) * 10) / 10;
+
+            let workDays = 0;
+            const cur = new Date(start);
+            while (cur <= end) {
+                const day = cur.getDay();
+                if (day !== 0 && day !== 6) workDays++;
+                cur.setDate(cur.getDate() + 1);
+            }
+
+            hoursInput.value = Math.max(0.5, workDays * hoursPerDay);
+        }
+
         function submitDayLeaveForm(e, dateIso) {
             e.preventDefault();
             const ownerActive = isOwnerModeActive();
@@ -5112,6 +5226,12 @@
             if (!emp) {
                 document.getElementById('kpi-worked-week').textContent = '0,00 u';
                 document.getElementById('kpi-contract-week').textContent = 'van 0,00 u';
+                const schedWeekEmpty = document.getElementById('kpi-scheduled-week');
+                if (schedWeekEmpty) schedWeekEmpty.textContent = '0,00 u';
+                const liveBadgeEmpty = document.getElementById('kpi-live-clock-badge');
+                if (liveBadgeEmpty) liveBadgeEmpty.classList.add('hidden');
+                const todaySchedEmpty = document.getElementById('home-today-schedule-hours');
+                if (todaySchedEmpty) todaySchedEmpty.textContent = 'Rooster vandaag: 0,00 u';
                 document.getElementById('kpi-worked-bar').style.width = '0%';
                 document.getElementById('kpi-plusmin').textContent = '0,00 u';
                 document.getElementById('kpi-plusmin').className = 'text-xl font-bold font-mono tabular-nums text-slate-700';
@@ -5129,45 +5249,94 @@
             }
 
             const weekLogs = state.timeLogs.filter(l => l.employeeId === emp.id && l.date >= monIso && l.date <= sunIso && l.end);
-            const workedMinutes = weekLogs.reduce((sum, l) => sum + (l.netMinutes || 0), 0);
-            const workedHours = workedMinutes / 60;
+            const completedWeekMinutes = weekLogs.reduce((sum, l) => sum + (l.netMinutes || 0), 0);
+
+            const weekShifts = state.shifts.filter(s => s.employeeId === emp.id && s.date >= monIso && s.date <= sunIso);
+            const scheduledWeekMinutes = weekShifts.reduce((sum, s) => sum + calcNetMinutes(s.start, s.end, s.breakMinutes), 0);
+            const scheduledWeekHours = scheduledWeekMinutes / 60;
+
+            let liveSessionMs = 0;
+            let isLiveWorking = false;
+            if (state.activeSession && state.activeSession.isRunning && state.activeSession.startTimeMs) {
+                const startIso = formatISO(new Date(state.activeSession.startTimeMs));
+                if (startIso >= monIso && startIso <= sunIso) {
+                    const nowMs = Date.now();
+                    let pauseMs = state.activeSession.accumulatedPauseMs || 0;
+                    if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
+                        pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
+                    }
+                    liveSessionMs = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs);
+                    isLiveWorking = !state.activeSession.isPaused;
+                }
+            }
+
+            const workedHours = (completedWeekMinutes + (liveSessionMs / 60000)) / 60;
             const contractHours = emp.contractHours || 40;
 
             document.getElementById('kpi-worked-week').textContent = workedHours.toFixed(2).replace('.', ',') + ' u';
             document.getElementById('kpi-contract-week').textContent = `van ${contractHours.toFixed(2).replace('.', ',')} u`;
 
+            const schedWeekEl = document.getElementById('kpi-scheduled-week');
+            if (schedWeekEl) {
+                schedWeekEl.textContent = scheduledWeekHours.toFixed(2).replace('.', ',') + ' u';
+            }
+
+            const liveClockBadge = document.getElementById('kpi-live-clock-badge');
+            if (liveClockBadge) {
+                if (state.activeSession && state.activeSession.isRunning) {
+                    liveClockBadge.classList.remove('hidden');
+                    liveClockBadge.textContent = isLiveWorking ? '● Live tellend' : '❚❚ Gepauzeerd';
+                } else {
+                    liveClockBadge.classList.add('hidden');
+                }
+            }
+
             const pct = Math.min(100, Math.round((workedHours / contractHours) * 100));
             document.getElementById('kpi-worked-bar').style.width = pct + '%';
 
-            const deltaHours = workedHours - contractHours;
+            const tvtSaldo = Math.max(0, Number(emp.overtimeHours) || 0);
             const plusMinEl = document.getElementById('kpi-plusmin');
-            plusMinEl.textContent = (deltaHours >= 0 ? '+' : '') + deltaHours.toFixed(2).replace('.', ',') + ' u';
-            plusMinEl.className = `text-xl font-bold font-mono tabular-nums ${deltaHours >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+            plusMinEl.textContent = (tvtSaldo > 0 ? '+' : '') + tvtSaldo.toFixed(2).replace('.', ',') + ' u';
+            plusMinEl.className = 'text-xl font-bold font-mono tabular-nums text-emerald-700';
 
-            const totalLeave = emp.statutoryLeave + emp.nonStatutoryLeave + emp.overtimeHours;
-            const hoursPerDay = Math.max(1, contractHours / 5);
-            const leaveDays = totalLeave / hoursPerDay;
-            document.getElementById('kpi-leave-total').textContent = totalLeave.toFixed(1).replace('.', ',') + ' u';
+            const tvtSubEl = document.getElementById('kpi-tvt-live-sub');
+            if (tvtSubEl) {
+                if (state.activeSession && state.activeSession.isRunning && !state.activeSession.isPaused) {
+                    tvtSubEl.textContent = '● Live TvT loopt mee tijdens het werken • Nooit in de min';
+                } else if (state.activeSession && state.activeSession.isRunning && state.activeSession.isPaused) {
+                    tvtSubEl.textContent = '❚❚ TvT gepauzeerd tijdens pauze • Nooit in de min';
+                } else {
+                    tvtSubEl.textContent = 'Bijgewerkt bij in- & uitklokken • TvT kan niet in de min';
+                }
+            }
+
+            const totalLeaveHours = Math.max(0, (Number(emp.statutoryLeave) || 0) + (Number(emp.nonStatutoryLeave) || 0) + tvtSaldo);
+            const avgDayHours = Math.max(1, (contractHours || 40) / 5);
+            const leaveDays = totalLeaveHours / avgDayHours;
+            document.getElementById('kpi-leave-total').textContent = totalLeaveHours.toFixed(1).replace('.', ',') + ' u';
             document.getElementById('kpi-leave-days').textContent = leaveDays.toFixed(1).replace('.', ',') + ' dgn';
-            document.getElementById('kpi-leave-breakdown').textContent = `Wettelijk: ${emp.statutoryLeave}u • Bovenwettelijk: ${emp.nonStatutoryLeave}u • TvT: +${emp.overtimeHours.toFixed(1).replace('.', ',')}u`;
+            document.getElementById('kpi-leave-breakdown').textContent =
+                `Wettelijk: ${(Number(emp.statutoryLeave) || 0).toFixed(0)}u • Bovenwettelijk: ${(Number(emp.nonStatutoryLeave) || 0).toFixed(0)}u • TvT: ${tvtSaldo.toFixed(1).replace('.', ',')}u`;
 
-            const upcoming = state.shifts
+            const upcomingShift = state.shifts
                 .filter(s => s.employeeId === emp.id && s.date >= todayIso)
                 .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))[0];
 
-            if (upcoming) {
-                document.getElementById('kpi-upcoming-shift').textContent = `${formatDateNL(upcoming.date)} (${upcoming.start}–${upcoming.end})`;
-                document.getElementById('kpi-upcoming-meta').textContent = `${upcoming.department} • ${upcoming.status}`;
+            const upShiftEl = document.getElementById('kpi-upcoming-shift');
+            const upMetaEl = document.getElementById('kpi-upcoming-meta');
+            if (upcomingShift) {
+                upShiftEl.textContent = `${formatDateNL(upcomingShift.date)} • ${upcomingShift.start}–${upcomingShift.end}`;
+                upMetaEl.textContent = `${upcomingShift.department}${upcomingShift.note ? ' • ' + upcomingShift.note : ''}`;
             } else {
-                document.getElementById('kpi-upcoming-shift').textContent = 'Geen dienst gepland';
-                document.getElementById('kpi-upcoming-meta').textContent = 'Bekijk het werkrooster';
+                upShiftEl.textContent = 'Geen dienst gepland';
+                upMetaEl.textContent = 'Geen komende dienst vanaf vandaag';
             }
 
             const todayShifts = state.shifts.filter(s => s.employeeId === emp.id && s.date === todayIso);
             const plannedTodayMinutes = todayShifts.reduce((sum, s) => sum + calcNetMinutes(s.start, s.end, s.breakMinutes), 0);
-            const todayCompletedMinutes = state.timeLogs
-                .filter(l => l.employeeId === emp.id && l.date === todayIso && l.end)
-                .reduce((sum, l) => sum + (l.netMinutes || 0), 0);
+
+            const todayCompletedLogs = state.timeLogs.filter(l => l.employeeId === emp.id && l.date === todayIso && l.end);
+            const todayCompletedMinutes = todayCompletedLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0);
 
             let liveTodayMinutes = 0;
             if (state.activeSession && state.activeSession.isRunning && state.activeSession.startTimeMs) {
@@ -5178,8 +5347,7 @@
                     if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
                         pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
                     }
-                    const netMs = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs);
-                    liveTodayMinutes = Math.floor(netMs / 60000);
+                    liveTodayMinutes = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs) / 60000;
                 }
             }
 
@@ -5191,19 +5359,30 @@
             const remEl = document.getElementById('home-remaining-today');
             const subEl = document.getElementById('home-remaining-today-sub');
             const badgeEl = document.getElementById('home-remaining-today-badge');
+            const todaySchedEl = document.getElementById('home-today-schedule-hours');
 
-            if (remEl && subEl && badgeEl) {
+            if (todaySchedEl) {
+                todaySchedEl.textContent = `Rooster vandaag: ${plannedTodayHours.toFixed(2).replace('.', ',')} u`;
+            }
+            if (remEl) {
                 remEl.textContent = remainingTodayHours.toFixed(2).replace('.', ',') + ' u';
-                badgeEl.textContent = `${plannedTodayHours.toFixed(2).replace('.', ',')} u gepland vandaag`;
-
-                if (plannedTodayMinutes === 0) {
-                    subEl.textContent = `Geen dienst vandaag ingepland voor ${emp.name}`;
-                    badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center';
-                } else if (remainingTodayMinutes === 0) {
-                    subEl.textContent = `Dagdoel behaald (${(workedTodayMinutes / 60).toFixed(2).replace('.', ',')} u gewerkt)`;
-                    badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 self-start sm:self-center';
+            }
+            if (subEl) {
+                if (plannedTodayMinutes <= 0) {
+                    subEl.textContent = 'Geen dienst vandaag ingepland';
                 } else {
                     subEl.textContent = `${(workedTodayMinutes / 60).toFixed(2).replace('.', ',')} u gewerkt van ${plannedTodayHours.toFixed(2).replace('.', ',')} u vandaag`;
+                }
+            }
+            if (badgeEl) {
+                if (plannedTodayMinutes <= 0) {
+                    badgeEl.textContent = '0,00 u gepland vandaag';
+                    badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center';
+                } else if (remainingTodayMinutes <= 0) {
+                    badgeEl.textContent = 'Dagrooster voltooid';
+                    badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 self-start sm:self-center';
+                } else {
+                    badgeEl.textContent = `${remainingTodayHours.toFixed(2).replace('.', ',')} u resterend`;
                     badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-cobalt-50 text-cobalt-700 border border-cobalt-200 shrink-0 self-start sm:self-center';
                 }
             }
@@ -5213,14 +5392,14 @@
         // TAB NAVIGATIE & REFRESH
         // =====================================================================
         function switchTab(tabName) {
-            if (tabName === 'owner' && !isOwnerModeActive()) {
+            if ((tabName === 'owner' || tabName === 'settings') && !isOwnerModeActive()) {
                 tabName = 'timetracking';
-                showToast('Alleen de eigenaar heeft toegang tot Owner Mode.', 'error');
+                showToast('Alleen de eigenaar heeft toegang tot dit onderdeel.', 'error');
             }
 
             currentTab = tabName;
 
-            const tabs = ['timetracking', 'schedule', 'calendar', 'leave', 'employees', 'owner'];
+            const tabs = ['timetracking', 'schedule', 'calendar', 'leave', 'employees', 'owner', 'settings'];
             tabs.forEach(t => {
                 const sec = document.getElementById('section-' + t);
                 const btn = document.getElementById('nav-' + t);
@@ -5247,7 +5426,8 @@
                 calendar: ['Agenda & Maandoverzicht', 'Maandkalender met alle dagen, verlof, afspraken en kloktijden'],
                 leave: ['Vrije Uren & Verlofbeheer', 'Verlofaanvragen, goedkeuringen en saldoregistratie'],
                 employees: ['Medewerkers & Beheer', 'Contracturen, afdelingen en verlofsaldo'],
-                owner: ['Owner Mode & Info Bewerken', 'Exclusief beheer van bedrijfsinfo, toegangscodes, afdelingen en werkplekken']
+                owner: ['Owner Mode & Info Bewerken', 'Exclusief beheer van bedrijfsinfo en toegangscodes'],
+                settings: ['Instellingen (Alleen Owner)', 'Beheer van soorten afdelingen en werkplekken / werklocaties']
             };
 
             const info = getCompanyInfo();
