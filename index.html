@@ -347,6 +347,25 @@
                     </div>
                 </div>
 
+                <!-- Nog te werken vandaag (Homepage Overzicht) -->
+                <div class="bg-white border border-slate-200 rounded-md px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded bg-cobalt-50 border border-cobalt-200 text-cobalt-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="hourglass" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Nog te werken vandaag</div>
+                            <div class="flex items-baseline gap-2.5 mt-0.5">
+                                <span id="home-remaining-today" class="text-lg font-bold font-mono tabular-nums text-slate-900">0,00 u</span>
+                                <span id="home-remaining-today-sub" class="text-xs text-slate-500 truncate">Geen dienst vandaag ingepland</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="home-remaining-today-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center">
+                        0,00 u gepland vandaag
+                    </div>
+                </div>
+
                 <!-- Tijdklok Terminal -->
                 <div class="bg-white border border-slate-200 rounded-md">
                     <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
@@ -4107,6 +4126,51 @@
             } else {
                 document.getElementById('kpi-upcoming-shift').textContent = 'Geen dienst gepland';
                 document.getElementById('kpi-upcoming-meta').textContent = 'Controleer het weekrooster';
+            }
+
+            // Bereken 'Nog te werken vandaag' op basis van roosterdiensten vandaag minus reeds geregistreerde/actieve uren vandaag
+            const remainingEl = document.getElementById('home-remaining-today');
+            const remainingSubEl = document.getElementById('home-remaining-today-sub');
+            const remainingBadgeEl = document.getElementById('home-remaining-today-badge');
+
+            if (remainingEl && remainingSubEl && remainingBadgeEl) {
+                const todayShifts = state.shifts.filter(s => s.employeeId === emp.id && s.date === todayIso);
+                const plannedTodayMins = todayShifts.reduce((sum, s) => sum + calcNetMinutes(s.start, s.end, s.breakMinutes), 0);
+
+                const todayLogs = state.timeLogs.filter(l => l.employeeId === emp.id && l.date === todayIso && l.end);
+                let doneTodayMins = todayLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0);
+
+                const sess = state.activeSession;
+                if (sess && sess.isRunning && sess.startTimeMs) {
+                    const sessDateIso = formatISO(new Date(sess.startTimeMs));
+                    if (sessDateIso === todayIso) {
+                        let pauseMs = sess.accumulatedPauseMs || 0;
+                        if (sess.isPaused && sess.pauseStartMs) {
+                            pauseMs += Math.max(0, Date.now() - sess.pauseStartMs);
+                        }
+                        const netMs = Math.max(0, (Date.now() - sess.startTimeMs) - pauseMs);
+                        doneTodayMins += Math.round(netMs / 60000);
+                    }
+                }
+
+                const remMins = Math.max(0, plannedTodayMins - doneTodayMins);
+                const remHours = remMins / 60;
+                const plannedHours = plannedTodayMins / 60;
+                const doneHours = doneTodayMins / 60;
+
+                remainingEl.textContent = remHours.toFixed(2).replace('.', ',') + ' u';
+                remainingBadgeEl.textContent = `${plannedHours.toFixed(2).replace('.', ',')} u gepland vandaag`;
+
+                if (plannedTodayMins === 0) {
+                    remainingSubEl.textContent = 'Geen dienst vandaag ingepland';
+                    remainingBadgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center';
+                } else if (remMins === 0) {
+                    remainingSubEl.textContent = `Dagdoel behaald (${doneHours.toFixed(2).replace('.', ',')} u geregistreerd)`;
+                    remainingBadgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0 self-start sm:self-center';
+                } else {
+                    remainingSubEl.textContent = `${doneHours.toFixed(2).replace('.', ',')} u gewerkt van ${plannedHours.toFixed(2).replace('.', ',')} u vandaag`;
+                    remainingBadgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-cobalt-50 text-cobalt-800 border border-cobalt-200 shrink-0 self-start sm:self-center';
+                }
             }
         }
 
