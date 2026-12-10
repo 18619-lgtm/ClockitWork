@@ -1170,6 +1170,7 @@
 
         window.pushSharedWorkspaceState = async function () {
             if (isApplyingRemoteUpdate) return;
+            if (typeof window.buildSharedWorkspacePayload !== 'function') return;
             const payload = window.buildSharedWorkspacePayload();
             const payloadJson = JSON.stringify(payload);
 
@@ -1223,6 +1224,7 @@
     <script>
         const STORAGE_KEY = 'clockitwork_enterprise_v3_owner';
         const ADMIN_RESET_EMAIL = 'vanderstruikb@gmail.com';
+        const OWNER_FULL_NAME = 'Bram van der Struik';
         const OWNER_CODE_TTL_MS = 30 * 60 * 1000; // Een halfuur (30 minuten)
         const DEFAULT_DEPARTMENTS = ['Operatie', 'Logistiek', 'Klantenservice', 'IT & Support', 'Administratie'];
         const DEFAULT_WORKPLACES = ['Kantoor', 'Thuiswerk', 'Extern / Klantlocatie'];
@@ -1295,12 +1297,20 @@
             const d3 = formatISO(new Date(mon.getTime() + 3 * 86400000));
             const d4 = formatISO(new Date(mon.getTime() + 4 * 86400000));
 
+            const ownerEmployeeId = 'emp-owner-bram';
+
             return {
-                authUser: null,
+                authUser: {
+                    role: 'owner',
+                    employeeId: ownerEmployeeId,
+                    email: ADMIN_RESET_EMAIL,
+                    name: OWNER_FULL_NAME,
+                    loggedInAt: new Date().toISOString()
+                },
                 ownerAccessCode: null,
                 ownerAccessCodeExpiresAt: null,
                 ownerRequestedCodes: [],
-                activeUserId: null,
+                activeUserId: ownerEmployeeId,
                 publishedWeeks: {},
                 companyInfo: { ...DEFAULT_COMPANY_INFO },
                 departments: [...DEFAULT_DEPARTMENTS],
@@ -1315,7 +1325,23 @@
                     location: DEFAULT_WORKPLACES[0],
                     note: ''
                 },
-                employees: [],
+                employees: [
+                    normalizeEmployeeAuthFields({
+                        id: ownerEmployeeId,
+                        code: 'CW-001',
+                        name: OWNER_FULL_NAME,
+                        email: ADMIN_RESET_EMAIL,
+                        role: 'Owner / Roostermaker',
+                        department: DEFAULT_DEPARTMENTS[0],
+                        contractHours: 40,
+                        statutoryLeave: 160,
+                        nonStatutoryLeave: 40,
+                        overtimeHours: 0,
+                        tvtBaseline: 0,
+                        sickHours: 0,
+                        active: true
+                    })
+                ],
                 deletedEmployees: [],
                 shifts: [],
                 timeLogs: [],
@@ -1407,6 +1433,44 @@
                 return matchExtern || trimmed;
             }
             return trimmed;
+        }
+
+        function normalizeCodeValue(code) {
+            return String(code || '')
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, '');
+        }
+
+        function normalizeEmployeeAuthFields(emp) {
+            const base = emp && typeof emp === 'object' ? { ...emp } : {};
+            const oneTimeCode = String(base.oneTimeCode || '').trim() || generateOneTimeInviteCode();
+            const pinCode = base.pinCode ? String(base.pinCode).trim() : null;
+            const baselineRaw = Number(base.tvtBaseline);
+            const tvtBaseline = Number.isFinite(baselineRaw) && baselineRaw >= 0 ? baselineRaw : 0;
+            const overtimeRaw = Number(base.overtimeHours);
+            const overtimeHours = Number.isFinite(overtimeRaw) && overtimeRaw >= 0 ? overtimeRaw : 0;
+
+            return {
+                ...base,
+                oneTimeCode,
+                oneTimeCodeUsed: Boolean(base.oneTimeCodeUsed || pinCode),
+                pinCode,
+                pinCreatedAt: base.pinCreatedAt || null,
+                tvtBaseline,
+                overtimeHours
+            };
+        }
+
+        function hasSufficientTvTBalance(employeeId, requestedHours) {
+            const req = Math.max(0, Number(requestedHours) || 0);
+            if (!employeeId) return { ok: false, available: 0 };
+            syncOvertimeToTvT(false, employeeId);
+            const emp = state.employees.find(e => e.id === employeeId);
+            const available = emp ? Math.max(0, Number(emp.overtimeHours) || 0) : 0;
+            return {
+                ok: available + 1e-9 >= req,
+                available
+            };
         }
 
         function escapeHTML(str) {
@@ -1886,40 +1950,41 @@
                 window.restartWorkspaceSubscription();
             }
             refreshAllViews();
-            showToast('Bedrijfs- en roosterinfo opgeslagen en gesynchroniseerd naar elk apparaat.', 'success');
+            showToast('Bedrijfs- en werkinfo opgeslagen en gesynchroniseerd.', 'success');
         }
 
-        function normalizeCodeValue(val) {
-            return String(val || '')
-                .trim()
-                .toUpperCase()
-                .replace(/[^A-Z0-9]/g, '');
-        }
+        function ensureOwnerAccountPresent() {
+            let ownerEmp = state.employees.find(
+                e => String(e.email || '').trim().toLowerCase() === ADMIN_RESET_EMAIL ||
+                     String(e.name || '').trim().toLowerCase() === OWNER_FULL_NAME.toLowerCase()
+            );
 
-        function normalizeEmployeeAuthFields(emp) {
-            const rawOvertime = Number(emp.overtimeHours);
-            const rawBaseline = Number(emp.tvtBaseline);
-            return {
-                ...emp,
-                overtimeHours: Number.isFinite(rawOvertime) ? Math.max(0, rawOvertime) : 0,
-                tvtBaseline: Number.isFinite(rawBaseline) ? Math.max(0, rawBaseline) : 0,
-                oneTimeCode: emp.oneTimeCode || generateOneTimeInviteCode(),
-                oneTimeCodeUsed: Boolean(emp.oneTimeCodeUsed),
-                pinCode: emp.pinCode || null,
-                pinCreatedAt: emp.pinCreatedAt || null
-            };
-        }
+            if (!ownerEmp) {
+                ownerEmp = normalizeEmployeeAuthFields({
+                    id: 'emp-owner-bram',
+                    code: 'CW-001',
+                    name: OWNER_FULL_NAME,
+                    email: ADMIN_RESET_EMAIL,
+                    role: 'Owner / Roostermaker',
+                    department: getDepartments()[0],
+                    contractHours: 40,
+                    statutoryLeave: 160,
+                    nonStatutoryLeave: 40,
+                    overtimeHours: 0,
+                    tvtBaseline: 0,
+                    sickHours: 0,
+                    active: true
+                });
+                state.employees.unshift(ownerEmp);
+            } else {
+                ownerEmp.name = OWNER_FULL_NAME;
+                ownerEmp.email = ADMIN_RESET_EMAIL;
+                ownerEmp.active = true;
+            }
 
-        function hasSufficientTvTBalance(employeeId, requestedHours) {
-            if (!employeeId || employeeId === '__UNLINKED_USER__') return { ok: false, available: 0 };
-            const emp = state.employees.find(e => e.id === employeeId);
-            if (!emp) return { ok: false, available: 0 };
-            const available = Math.max(0, Number(emp.overtimeHours) || 0);
-            const needed = Math.max(0, Number(requestedHours) || 0);
-            return {
-                ok: available > 0 && needed <= available,
-                available
-            };
+            if (!state.activeUserId) {
+                state.activeUserId = ownerEmp.id;
+            }
         }
 
         function loadState() {
@@ -1934,6 +1999,11 @@
                 if (!Array.isArray(parsed.employees)) parsed.employees = [];
                 parsed.employees = parsed.employees.map(normalizeEmployeeAuthFields);
                 if (!Array.isArray(parsed.deletedEmployees)) parsed.deletedEmployees = [];
+                parsed.deletedEmployees = parsed.deletedEmployees.filter(item => {
+                    const itemEmail = String(item?.email || '').trim().toLowerCase();
+                    const itemName = String(item?.name || '').trim().toLowerCase();
+                    return itemEmail !== ADMIN_RESET_EMAIL && itemName !== OWNER_FULL_NAME.toLowerCase();
+                });
                 if (!Array.isArray(parsed.shifts)) parsed.shifts = [];
                 if (!Array.isArray(parsed.timeLogs)) parsed.timeLogs = [];
                 if (!Array.isArray(parsed.leaveRequests)) parsed.leaveRequests = [];
@@ -2130,31 +2200,30 @@
 
             if (emailInput === ADMIN_RESET_EMAIL) {
                 const cleanedName = nameInput.replace(/\s+/g, ' ').trim().toLowerCase();
-                if (cleanedName !== 'bram van der struik') {
+                if (cleanedName !== OWNER_FULL_NAME.toLowerCase()) {
                     showToast('Ongeldige inloggegevens. Controleer je e-mailadres en naam.', 'error');
                     return;
                 }
 
-                state.deletedEmployees = (Array.isArray(state.deletedEmployees) ? state.deletedEmployees : []).filter(
-                    item => {
-                        const itemEmail = String(item?.email || '').trim().toLowerCase();
-                        const itemName = String(item?.name || '').replace(/\s+/g, ' ').trim().toLowerCase();
-                        return itemEmail !== ADMIN_RESET_EMAIL && itemName !== 'bram van der struik';
-                    }
-                );
+                ensureOwnerAccountPresent();
+                const ownerEmp = state.employees.find(e => String(e.email || '').toLowerCase() === ADMIN_RESET_EMAIL);
 
                 state.authUser = {
                     role: 'owner',
+                    employeeId: ownerEmp ? ownerEmp.id : 'emp-owner-bram',
                     email: ADMIN_RESET_EMAIL,
-                    name: 'Bram van der Struik',
+                    name: OWNER_FULL_NAME,
                     loggedInAt: new Date().toISOString()
                 };
+                if (ownerEmp) {
+                    state.activeUserId = ownerEmp.id;
+                }
                 clearLoginUnavailableNotice();
                 saveState();
                 updateAuthUI();
                 populateEmployeeDropdowns();
                 refreshAllViews();
-                showToast('Welkom Bram van der Struik. Owner Mode is actief.', 'success');
+                showToast(`Welkom ${OWNER_FULL_NAME}. Owner Mode is actief.`, 'success');
                 return;
             }
 
@@ -2778,6 +2847,7 @@
         }
 
         window.onload = function () {
+            ensureOwnerAccountPresent();
             populateEmployeeDropdowns();
             initLeaveForm();
             updateAuthUI();
