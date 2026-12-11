@@ -135,8 +135,8 @@
                         <span>Log in als medewerker</span>
                     </button>
                     <button type="button" onclick="openImportSyncPacketModal()" class="w-full py-2 px-4 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-semibold text-xs transition flex items-center justify-center gap-2">
-                        <i data-lucide="package-open" class="w-4 h-4 text-emerald-700"></i>
-                        <span>WhatsApp Pakket / Rooster-update inladen</span>
+                        <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-700"></i>
+                        <span>Rooster-update & code ophalen</span>
                     </button>
                 </div>
             </form>
@@ -270,13 +270,10 @@
 
         <!-- Sidebar Footer: Cloud Sync Status, Data & Back-up -->
         <div class="p-3.5 border-t border-slate-800/80 space-y-2">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Sync & Back-up</span>
-                <span id="cloud-sync-badge" class="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sync actief
-                </span>
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Data & Back-up</span>
+                <span id="sidebar-workplace-org" class="text-[11px] text-slate-400 truncate font-medium">Organisatie: ClockitWork</span>
             </div>
-            <div id="sidebar-workplace-org" class="text-[11px] text-slate-400 truncate font-medium">Organisatie: ClockitWork</div>
             <div class="grid grid-cols-2 gap-1.5">
                 <button onclick="exportFullJSON()" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-medium text-slate-300 transition">
                     <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON Back-up
@@ -287,7 +284,7 @@
                 </label>
             </div>
             <button type="button" onclick="openImportSyncPacketModal()" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-700/40 text-[11px] font-medium text-emerald-300 transition">
-                <i data-lucide="package-open" class="w-3.5 h-3.5"></i> WhatsApp Pakket Inladen
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Update & code ophalen
             </button>
         </div>
     </aside>
@@ -554,7 +551,7 @@
 
                         <div id="owner-schedule-controls" class="hidden flex-wrap items-center gap-2">
                             <button onclick="openWhatsAppPackageModal('ROOSTER')" class="py-1.5 px-3 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5" title="Verstuur roosterupdate, werkplekken en codes via WhatsApp naar iedereen">
-                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Pakket
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Deel rooster & code
                             </button>
 
                             <button onclick="copyPreviousWeekShifts()" class="py-1.5 px-3 rounded bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5" title="Kopieer diensten van vorige week naar deze week">
@@ -916,8 +913,8 @@
                             <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 mb-1">
                                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> EXCLUSIEVE OWNER MODE & INFO BEWERKEN
                             </div>
-                            <h2 class="text-sm font-bold text-slate-900">Info Bewerken, Toegangscode & WhatsApp Pakketjes</h2>
-                            <p class="text-xs text-slate-500">Alleen de eigenaar / roostermaker kan dit gedeelte inzien en aanpassen. Alle wijzigingen synchroniseren direct naar elk apparaat.</p>
+                            <h2 class="text-sm font-bold text-slate-900">Info Bewerken, Toegangscode & Achtergrond-sync</h2>
+                            <p class="text-xs text-slate-500">Alleen de eigenaar / roostermaker kan dit gedeelte inzien en aanpassen. Alle wijzigingen synchroniseren op de achtergrond naar elk apparaat.</p>
                         </div>
                         <div class="text-right font-mono text-xs">
                             <div class="text-slate-400 text-[10px] uppercase">Actieve Owner Code</div>
@@ -934,7 +931,6 @@
                                 </h3>
                                 <p class="text-[11px] text-slate-500">Pas bedrijfsnaam, werkplek-ID voor apparaatsynchronisatie en roosteropmerkingen aan. Medewerkers kunnen dit niet wijzigen of inzien.</p>
                             </div>
-                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Alle apparaten gesynchroniseerd</span>
                         </div>
 
                         <form onsubmit="saveOwnerCompanyInfo(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -950,10 +946,9 @@
                                 <label class="block font-semibold text-slate-700 mb-1">Algemene Rooster- & Werkmededeling</label>
                                 <input type="text" id="owner-info-notice" placeholder="Bijv. Pauzetijden en roosterwijzigingen uiterlijk vrijdag 12:00 doorgeven" class="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900">
                             </div>
-                            <div class="md:col-span-12 flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <span id="owner-sync-status-detail" class="text-[11px] font-mono text-slate-500">Cloud-synchronisatie actief op dit werk-ID.</span>
+                            <div class="md:col-span-12 flex items-center justify-end pt-1">
                                 <button type="submit" class="px-4 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
-                                    <i data-lucide="save" class="w-3.5 h-3.5"></i> Info opslaan & synchroniseren
+                                    <i data-lucide="save" class="w-3.5 h-3.5"></i> Info opslaan
                                 </button>
                             </div>
                         </form>
@@ -987,19 +982,19 @@
                         <div class="lg:col-span-6 border border-emerald-200 rounded p-4 bg-emerald-50/50 flex flex-col justify-between space-y-3">
                             <div class="space-y-2">
                                 <h3 class="font-semibold text-slate-900 flex items-center gap-1.5">
-                                    <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i> 2. WhatsApp Pakketjes Verzenden (Rooster, Code & Werkplekken)
+                                    <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i> 2. Rooster, Code & Werkplekken Delen
                                 </h3>
                                 <p class="text-slate-600 leading-relaxed">
-                                    Verstuur in één klik een compleet <strong>WhatsApp-pakket</strong> met de roosterupdate, actieve toegangscode(s), werkplekken, afdelingen én een live synchronisatiecode zodat iedereen direct alle wijzigingen binnenkrijgt.
+                                    Verstuur op de achtergrond of via WhatsApp een overzicht met de roosterupdate, actieve toegangscode(s), werkplekken, afdelingen én een live synchronisatiecode zodat elk apparaat direct bijwerkt.
                                 </p>
                             </div>
                             <div class="space-y-2">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="openWhatsAppPackageModal('ALL')" class="py-2 px-3.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition flex items-center gap-1.5">
-                                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Verstuur totaalpakket via WhatsApp
+                                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Verstuur update via WhatsApp
                                     </button>
                                     <button type="button" onclick="openImportSyncPacketModal()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
-                                        <i data-lucide="package-open" class="w-3.5 h-3.5"></i> Pakket inladen
+                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Update inladen
                                     </button>
                                 </div>
                                 <div class="text-[11px] text-emerald-800 font-medium">
@@ -1090,25 +1085,97 @@
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'clockitwork-shared-org';
+        const DEFAULT_PUBLIC_CLOUD_CONFIG = {
+            databaseURL: 'https://clockitwork-shared-sync-default-rtdb.europe-west1.firebasedatabase.app'
+        };
         let db = null;
         let auth = null;
         let cloudReady = false;
+        let rtdbBaseUrl = '';
+        let lastRemoteUpdatedAt = '';
         let unsubscribeCloud = null;
         let isApplyingRemoteUpdate = false;
         let localChannel = null;
+        let backgroundSyncTimer = null;
+
+        function getNormalizedWorkspaceId() {
+            const raw = window.getWorkspaceSyncId ? window.getWorkspaceSyncId() : 'hoofdvestiging';
+            const cleaned = String(raw || 'hoofdvestiging')
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9_-]/g, '-');
+            return cleaned || 'hoofdvestiging';
+        }
+
+        function getRtdbWorkspaceUrl() {
+            const customCfg = (typeof window !== 'undefined' && window.CLOCKITWORK_CLOUD_CONFIG && typeof window.CLOCKITWORK_CLOUD_CONFIG === 'object')
+                ? window.CLOCKITWORK_CLOUD_CONFIG
+                : null;
+            const rawUrl = (customCfg && customCfg.databaseURL)
+                || (typeof window !== 'undefined' && window.CLOCKITWORK_SYNC_ENDPOINT)
+                || DEFAULT_PUBLIC_CLOUD_CONFIG.databaseURL
+                || '';
+            const trimmedUrl = String(rawUrl || '').trim().replace(/\/+$/, '');
+            if (!trimmedUrl) return '';
+            const wsId = encodeURIComponent(getNormalizedWorkspaceId());
+            return `${trimmedUrl}/clockitwork/workspaces/${wsId}.json`;
+        }
+
+        async function pullFromSharedCloud() {
+            const endpoint = getRtdbWorkspaceUrl();
+            if (!endpoint || navigator.onLine === false || isApplyingRemoteUpdate) return;
+            try {
+                const res = await fetch(endpoint, { cache: 'no-store' });
+                if (!res.ok) return;
+                const remoteData = await res.json();
+                if (!remoteData || !remoteData.payloadJson) return;
+                const remoteStamp = String(remoteData.updatedAt || '');
+                if (remoteStamp && remoteStamp === lastRemoteUpdatedAt) return;
+                lastRemoteUpdatedAt = remoteStamp;
+                isApplyingRemoteUpdate = true;
+                try {
+                    window.applySyncedWorkspacePayload(remoteData.payloadJson);
+                } finally {
+                    isApplyingRemoteUpdate = false;
+                }
+            } catch (e) {
+                // Stilzwijgend terugvallen op lokale opslag bij netwerkfout
+            }
+        }
+
+        async function pushToSharedCloud(payloadJson, updatedAt) {
+            const endpoint = getRtdbWorkspaceUrl();
+            if (!endpoint || navigator.onLine === false) return false;
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        payloadJson,
+                        workspaceId: getNormalizedWorkspaceId(),
+                        updatedAt
+                    })
+                });
+                if (!res.ok) return false;
+                lastRemoteUpdatedAt = updatedAt;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
 
         function initLocalBroadcastChannel() {
             try {
                 if (typeof BroadcastChannel !== 'undefined') {
                     if (localChannel) localChannel.close();
-                    const wsId = (window.getWorkspaceSyncId ? window.getWorkspaceSyncId() : 'hoofdvestiging').toLowerCase();
+                    const wsId = getNormalizedWorkspaceId();
                     localChannel = new BroadcastChannel('clockitwork_sync_' + wsId);
                     localChannel.onmessage = (event) => {
                         if (event.data && event.data.payloadJson && !isApplyingRemoteUpdate) {
                             isApplyingRemoteUpdate = true;
                             try {
                                 window.applySyncedWorkspacePayload(event.data.payloadJson);
-                                updateSyncIndicator(true, 'Lokaal & vensters gesynchroniseerd');
+                                updateSyncIndicator(true, 'Op de achtergrond gesynchroniseerd');
                             } finally {
                                 isApplyingRemoteUpdate = false;
                             }
@@ -1120,11 +1187,43 @@
             }
         }
 
+        function startBackgroundSyncLoop() {
+            if (backgroundSyncTimer) clearInterval(backgroundSyncTimer);
+            backgroundSyncTimer = setInterval(async () => {
+                if (isApplyingRemoteUpdate) return;
+                if (typeof window.hasPendingSyncQueue === 'function' && window.hasPendingSyncQueue()) {
+                    await flushPendingCloudQueue();
+                } else if (navigator.onLine !== false) {
+                    await pullFromSharedCloud();
+                    if (cloudReady && db && auth?.currentUser && typeof window.pushSharedWorkspaceState === 'function') {
+                        await window.pushSharedWorkspaceState(true);
+                    }
+                }
+            }, 2000);
+        }
+
+        async function flushPendingCloudQueue() {
+            if (navigator.onLine === false) return;
+            if (typeof window.hasPendingSyncQueue === 'function' && window.hasPendingSyncQueue()) {
+                if (typeof window.pushSharedWorkspaceState === 'function') {
+                    await window.pushSharedWorkspaceState(true);
+                }
+            }
+            await pullFromSharedCloud();
+        }
+
         async function initCloudSync() {
+            rtdbBaseUrl = getRtdbWorkspaceUrl();
             initLocalBroadcastChannel();
+            startBackgroundSyncLoop();
+            window.addEventListener('online', () => {
+                flushPendingCloudQueue();
+            });
+            window.addEventListener('offline', () => {});
+            await pullFromSharedCloud();
+
             try {
                 if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    updateSyncIndicator(true, 'Lokale opslag & live tabblad-sync actief');
                     return;
                 }
                 const firebaseConfig = JSON.parse(__firebase_config);
@@ -1139,21 +1238,18 @@
                 }
 
                 if (!auth.currentUser) {
-                    updateSyncIndicator(true, 'Lokale opslag & tabblad-sync actief');
                     return;
                 }
                 cloudReady = true;
                 subscribeToWorkspaceSync();
+                await flushPendingCloudQueue();
             } catch (err) {
                 console.warn('Cloud sync niet beschikbaar, lokale sync actief:', err);
-                updateSyncIndicator(true, 'Lokale opslag & tabblad-sync actief');
             }
         }
 
         function getWorkspaceDocRef() {
-            const wsId = (window.getWorkspaceSyncId ? window.getWorkspaceSyncId() : 'hoofdvestiging')
-                .toLowerCase()
-                .replace(/[^a-z0-9_-]/g, '-');
+            const wsId = getNormalizedWorkspaceId();
             return doc(db, 'artifacts', appId, 'public', 'data', 'clockitwork_workspaces', wsId);
         }
 
@@ -1165,10 +1261,8 @@
             }
 
             const docRef = getWorkspaceDocRef();
-            updateSyncIndicator(true, 'Verbinden met werkplek...');
 
             unsubscribeCloud = onSnapshot(docRef, (snap) => {
-                updateSyncIndicator(true, 'Alle apparaten gesynchroniseerd');
                 if (snap.exists()) {
                     const remoteData = snap.data();
                     if (remoteData && remoteData.payloadJson) {
@@ -1184,15 +1278,15 @@
                 }
             }, (error) => {
                 console.warn('Firestore fallback naar lokaal:', error);
-                updateSyncIndicator(true, 'Lokale opslag & tabblad-sync actief');
             });
         }
 
-        window.pushSharedWorkspaceState = async function () {
+        window.pushSharedWorkspaceState = async function (fromQueueFlush = false) {
             if (isApplyingRemoteUpdate) return;
             if (typeof window.buildSharedWorkspacePayload !== 'function') return;
             const payload = window.buildSharedWorkspacePayload();
             const payloadJson = JSON.stringify(payload);
+            const updatedAt = payload.lastSyncedAt || new Date().toISOString();
 
             // Altijd direct lokaal uitzenden naar alle geopende vensters/tabbladen
             try {
@@ -1201,42 +1295,52 @@
                 }
             } catch (e) {}
 
+            if (navigator.onLine === false) {
+                if (typeof window.markPendingSyncQueue === 'function') {
+                    window.markPendingSyncQueue(updatedAt);
+                }
+                return;
+            }
+
+            const pushedRtdb = await pushToSharedCloud(payloadJson, updatedAt);
+
             if (!cloudReady || !db || !auth?.currentUser) {
-                updateSyncIndicator(true, 'Lokaal opgeslagen & gesynchroniseerd');
+                if (!pushedRtdb && rtdbBaseUrl && typeof window.markPendingSyncQueue === 'function') {
+                    window.markPendingSyncQueue(updatedAt);
+                } else if (pushedRtdb && typeof window.clearPendingSyncQueue === 'function') {
+                    window.clearPendingSyncQueue();
+                }
                 return;
             }
             try {
                 const docRef = getWorkspaceDocRef();
                 await setDoc(docRef, {
                     payloadJson,
-                    updatedAt: new Date().toISOString()
+                    workspaceId: getNormalizedWorkspaceId(),
+                    updatedAt
                 });
-                updateSyncIndicator(true, 'Gesynchroniseerd op alle apparaten');
+                if (typeof window.clearPendingSyncQueue === 'function') {
+                    window.clearPendingSyncQueue();
+                }
             } catch (err) {
-                updateSyncIndicator(true, 'Lokaal opgeslagen & gesynchroniseerd');
+                if (!pushedRtdb && typeof window.markPendingSyncQueue === 'function') {
+                    window.markPendingSyncQueue(updatedAt);
+                }
             }
         };
 
         window.restartWorkspaceSubscription = function () {
+            rtdbBaseUrl = getRtdbWorkspaceUrl();
+            lastRemoteUpdatedAt = '';
             initLocalBroadcastChannel();
+            pullFromSharedCloud();
             if (cloudReady) {
                 subscribeToWorkspaceSync();
+                flushPendingCloudQueue();
             }
         };
 
-        function updateSyncIndicator(online, label) {
-            const badge = document.getElementById('cloud-sync-badge');
-            const detail = document.getElementById('owner-sync-status-detail');
-            if (badge) {
-                badge.className = online
-                    ? 'inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${online ? 'Sync actief' : 'Lokaal'}`;
-            }
-            if (detail) {
-                detail.textContent = `${label} (${new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
-            }
-        }
+        function updateSyncIndicator() {}
 
         initCloudSync();
     </script>
@@ -1958,9 +2062,10 @@
                 showToast('Alleen de eigenaar / roostermaker kan bedrijfs- en werkinfo bewerken.', 'error');
                 return;
             }
-            const prevWs = getCompanyInfo().workspaceId;
+            const prevWs = getCompanyInfo().workspaceId.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
             const companyName = String(document.getElementById('owner-info-company')?.value || '').trim() || DEFAULT_COMPANY_INFO.companyName;
-            const workspaceId = String(document.getElementById('owner-info-workspace')?.value || '').trim() || DEFAULT_COMPANY_INFO.workspaceId;
+            const rawWs = String(document.getElementById('owner-info-workspace')?.value || '').trim() || DEFAULT_COMPANY_INFO.workspaceId;
+            const workspaceId = rawWs.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || DEFAULT_COMPANY_INFO.workspaceId;
             const generalNotice = String(document.getElementById('owner-info-notice')?.value || '').trim();
 
             state.companyInfo = { companyName, workspaceId, generalNotice };
@@ -1969,7 +2074,7 @@
                 window.restartWorkspaceSubscription();
             }
             refreshAllViews();
-            showToast('Bedrijfs- en werkinfo opgeslagen en gesynchroniseerd.', 'success');
+            showToast(`Bedrijfs- en werkinfo opgeslagen (Sync-ID: ${workspaceId}).`, 'success');
         }
 
         function ensureOwnerAccountPresent() {
@@ -2036,11 +2141,42 @@
                 if (!('authUser' in parsed)) parsed.authUser = null;
                 if (!('ownerAccessCode' in parsed)) parsed.ownerAccessCode = null;
                 if (!('ownerAccessCodeExpiresAt' in parsed)) parsed.ownerAccessCodeExpiresAt = null;
+                if (!Array.isArray(parsed.pendingSyncQueue)) parsed.pendingSyncQueue = [];
                 return parsed;
             } catch (e) {
                 console.error('Fout bij laden localStorage:', e);
                 return createDefaultData();
             }
+        }
+
+        window.hasPendingSyncQueue = function () {
+            return Array.isArray(state.pendingSyncQueue) && state.pendingSyncQueue.length > 0;
+        };
+
+        window.markPendingSyncQueue = function (timestampIso) {
+            if (!Array.isArray(state.pendingSyncQueue)) state.pendingSyncQueue = [];
+            state.pendingSyncQueue.push({
+                queuedAt: timestampIso || new Date().toISOString(),
+                workspaceId: getCompanyInfo().workspaceId
+            });
+            state.pendingSyncQueue = state.pendingSyncQueue.slice(-25);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        };
+
+        window.clearPendingSyncQueue = function () {
+            if (!Array.isArray(state.pendingSyncQueue) || state.pendingSyncQueue.length === 0) return;
+            state.pendingSyncQueue = [];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        };
+
+        function triggerManualSyncNow() {
+            if (window.restartWorkspaceSubscription) {
+                window.restartWorkspaceSubscription();
+            }
+            if (window.pushSharedWorkspaceState) {
+                window.pushSharedWorkspaceState(true);
+            }
+            refreshAllViews();
         }
 
         window.buildSharedWorkspacePayload = function () {
@@ -2066,6 +2202,9 @@
                 const remote = typeof payloadJson === 'string' ? JSON.parse(payloadJson) : payloadJson;
                 if (!remote || typeof remote !== 'object') return;
 
+                const previousAuthUser = state.authUser ? { ...state.authUser } : null;
+                const previousActiveUserId = state.activeUserId || null;
+
                 if (Array.isArray(remote.employees)) {
                     state.employees = remote.employees.map(normalizeEmployeeAuthFields);
                 }
@@ -2089,13 +2228,31 @@
                 if ('ownerAccessCode' in remote) state.ownerAccessCode = remote.ownerAccessCode;
                 if ('ownerAccessCodeExpiresAt' in remote) state.ownerAccessCodeExpiresAt = remote.ownerAccessCodeExpiresAt;
 
-                if (state.authUser && state.authUser.role === 'employee' && state.authUser.employeeId) {
-                    const stillExists = state.employees.some(e => e.id === state.authUser.employeeId && e.active);
+                ensureOwnerAccountPresent();
+
+                if (previousAuthUser && previousAuthUser.role === 'owner') {
+                    state.authUser = previousAuthUser;
+                    state.activeUserId = previousActiveUserId || state.activeUserId;
+                } else if (previousAuthUser && previousAuthUser.role === 'employee' && previousAuthUser.employeeId) {
+                    const stillExists = state.employees.some(e => e.id === previousAuthUser.employeeId && e.active);
                     if (!stillExists) {
                         state.authUser = null;
                         state.activeUserId = null;
                     } else {
-                        state.activeUserId = state.authUser.employeeId;
+                        state.authUser = previousAuthUser;
+                        state.activeUserId = previousAuthUser.employeeId;
+                    }
+                } else if (previousAuthUser && previousAuthUser.role === 'user') {
+                    const deletedCheck = isDeletedEmployeeAccount({
+                        name: previousAuthUser.name || '',
+                        email: previousAuthUser.email || ''
+                    });
+                    if (deletedCheck) {
+                        state.authUser = null;
+                        state.activeUserId = null;
+                    } else {
+                        state.authUser = previousAuthUser;
+                        state.activeUserId = previousActiveUserId;
                     }
                 }
 
@@ -3246,7 +3403,14 @@
                     .reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
 
                 const baseline = Number.isFinite(Number(emp.tvtBaseline)) ? Math.max(0, Number(emp.tvtBaseline)) : 0;
-                emp.overtimeHours = Math.max(0, Math.round((baseline + totalEarnedFromClocks - approvedTvTUsed) * 10000) / 10000);
+                const prevTvt = Number.isFinite(Number(emp.overtimeHours)) ? Math.max(0, Number(emp.overtimeHours)) : 0;
+                const recalculatedTvt = Math.max(0, Math.round((baseline + totalEarnedFromClocks - approvedTvTUsed) * 10000) / 10000);
+
+                if (options.decreaseOnly && recalculatedTvt > prevTvt) {
+                    emp.overtimeHours = prevTvt;
+                } else {
+                    emp.overtimeHours = recalculatedTvt;
+                }
             });
 
             if (showFeedback) {
@@ -3454,13 +3618,24 @@
                 return;
             }
             const empId = log.employeeId;
+            const deletedHours = log.end ? (Math.max(0, Number(log.netMinutes) || 0) / 60) : 0;
             state.timeLogs = state.timeLogs.filter(l => l.id !== logId);
             if (empId) {
-                syncOvertimeToTvT(false, empId, { includeLiveSession: Boolean(state.activeSession && state.activeSession.isRunning), liveEmployeeId: state.activeUserId });
+                const emp = state.employees.find(e => e.id === empId);
+                if (emp && deletedHours > 0) {
+                    const currentTvt = Math.max(0, Number(emp.overtimeHours) || 0);
+                    emp.overtimeHours = Math.max(0, Math.round((currentTvt - deletedHours) * 10000) / 10000);
+                    emp.tvtBaseline = emp.overtimeHours;
+                }
+                syncOvertimeToTvT(false, empId, {
+                    includeLiveSession: Boolean(state.activeSession && state.activeSession.isRunning),
+                    liveEmployeeId: state.activeUserId,
+                    decreaseOnly: true
+                });
             }
             saveState();
             refreshAllViews();
-            showToast('Urenregistratie verwijderd.', 'info');
+            showToast('Urenregistratie verwijderd en TvT-saldo verlaagd.', 'info');
         }
 
         function navigateScheduleWeek(delta) {
@@ -4084,9 +4259,10 @@
 
         function decodeSyncPacket(rawInput) {
             const text = String(rawInput || '').trim();
-            const match = text.match(/CWPKG-([A-Za-z0-9+/=]+)/);
+            const match = text.match(/CWPKG-([A-Za-z0-9+/=\s]+)/);
             if (!match) return null;
-            const binary = atob(match[1]);
+            const cleanBase64 = match[1].replace(/\s+/g, '');
+            const binary = atob(cleanBase64);
             const bytes = new Uint8Array(binary.length);
             for (let i = 0; i < binary.length; i++) {
                 bytes[i] = binary.charCodeAt(i);
@@ -4115,7 +4291,7 @@
             const lines = [];
             lines.push(`*${info.companyName} — Rooster, Codes & Werkplekken*`);
             if (targetEmp) {
-                lines.push(`Persoonlijk pakket voor: *${targetEmp.name}* (${targetEmp.code})`);
+                lines.push(`Persoonlijk bericht voor: *${targetEmp.name}* (${targetEmp.code})`);
             } else {
                 lines.push(`Team-update voor alle medewerkers (${relevantEmps.length})`);
             }
@@ -4171,7 +4347,7 @@
                 };
                 const packetCode = encodeSyncPacket(compactPayload);
                 lines.push('');
-                lines.push(`*4. Directe Sync-code (plak in ClockitWork -> Pakket inladen):*`);
+                lines.push(`*4. Directe Sync-code (plak in ClockitWork -> Update inladen):*`);
                 lines.push(packetCode);
             }
 
@@ -4180,7 +4356,7 @@
 
         function openWhatsAppPackageModal(context = 'ALL') {
             if (!isOwnerModeActive()) {
-                showToast('Alleen de eigenaar kan WhatsApp-pakketten voor het team genereren.', 'error');
+                showToast('Alleen de eigenaar kan team-updates versturen.', 'error');
                 return;
             }
             const activeEmps = state.employees.filter(e => e.active);
@@ -4192,7 +4368,7 @@
                 <div class="px-5 py-3.5 border-b border-emerald-200 flex items-center justify-between bg-emerald-950 text-white">
                     <div class="flex items-center gap-2">
                         <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
-                        <h3 class="text-sm font-semibold">WhatsApp Pakketjes Verzenden (Rooster, Code & Werkplekken)</h3>
+                        <h3 class="text-sm font-semibold">Rooster, Code & Werkplekken Versturen</h3>
                     </div>
                     <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
@@ -4211,14 +4387,14 @@
                                 <span>Inclusief directe sync-code (CWPKG-...)</span>
                             </label>
                             <button type="button" onclick="generateCodeAndRefreshWhatsApp()" class="py-1.5 px-3 rounded border border-cobalt-300 bg-cobalt-50 hover:bg-cobalt-100 text-cobalt-800 font-semibold text-[11px] flex items-center justify-center gap-1.5">
-                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe 30m-code toevoegen aan pakket
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe 30m-code toevoegen
                             </button>
                         </div>
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="font-semibold text-slate-800">Kant-en-klaar WhatsApp-pakket bericht</label>
+                            <label class="font-semibold text-slate-800">Kant-en-klaar WhatsApp-bericht</label>
                             <span id="wa-char-count" class="text-[11px] font-mono text-slate-500">0 tekens</span>
                         </div>
                         <textarea id="wa-message-preview" rows="12" class="w-full border border-slate-300 rounded p-3 font-mono text-[11px] bg-slate-50 text-slate-900 leading-relaxed"></textarea>
@@ -4226,7 +4402,7 @@
 
                     <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                         <button type="button" onclick="copyWhatsAppPackageText()" class="px-3.5 py-2 rounded border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-800 flex items-center gap-1.5">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer pakketbericht
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer bericht
                         </button>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Sluiten</button>
@@ -4261,14 +4437,14 @@
         function copyWhatsAppPackageText() {
             const previewEl = document.getElementById('wa-message-preview');
             if (!previewEl) return;
-            copyTextToClipboard(previewEl.value, 'WhatsApp-pakket gekopieerd naar klembord');
+            copyTextToClipboard(previewEl.value, 'Bericht gekopieerd naar klembord');
         }
 
         function launchWhatsAppShare() {
             const previewEl = document.getElementById('wa-message-preview');
             if (!previewEl) return;
             const message = previewEl.value;
-            copyTextToClipboard(message, 'Pakket gekopieerd — WhatsApp wordt geopend...');
+            copyTextToClipboard(message, 'Bericht gekopieerd — WhatsApp wordt geopend...');
             const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
             window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
@@ -4277,22 +4453,22 @@
             const html = `
                 <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-950 text-white">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="package-open" class="w-4 h-4 text-emerald-400"></i>
-                        <h3 class="text-sm font-semibold">WhatsApp Pakket / Rooster-update Inladen</h3>
+                        <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400"></i>
+                        <h3 class="text-sm font-semibold">Rooster-update & Code Inladen</h3>
                     </div>
                     <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
                 <form onsubmit="handleImportSyncPacket(event)" class="p-5 space-y-3.5 text-xs">
                     <p class="text-slate-600 leading-relaxed">
-                        Heb je via WhatsApp een roosterupdate, code of werkplekken-pakket ontvangen? Plak hieronder het volledige WhatsApp-bericht of de <strong>CWPKG-...</strong> code om alles direct bij te werken.
+                        Heb je een roosterupdate, code of werkplekken-overzicht ontvangen? Plak hieronder het bericht of de <strong>CWPKG-...</strong> code om alles direct bij te werken.
                     </p>
                     <div>
-                        <label class="block font-semibold text-slate-800 mb-1">WhatsApp-bericht of CWPKG-code plakken</label>
-                        <textarea id="import-packet-textarea" rows="6" required placeholder="Plak hier het ontvangen WhatsApp-bericht of de CWPKG-... code..." class="w-full border border-slate-300 rounded p-3 font-mono text-[11px] bg-slate-50 text-slate-900"></textarea>
+                        <label class="block font-semibold text-slate-800 mb-1">Ontvangen bericht of CWPKG-code plakken</label>
+                        <textarea id="import-packet-textarea" rows="6" required placeholder="Plak hier het ontvangen bericht of de CWPKG-... code..." class="w-full border border-slate-300 rounded p-3 font-mono text-[11px] bg-slate-50 text-slate-900"></textarea>
                     </div>
                     <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Annuleren</button>
-                        <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Pakket inladen & toepassen</button>
+                        <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Update inladen & toepassen</button>
                     </div>
                 </form>
             `;
@@ -4305,15 +4481,15 @@
             try {
                 const decoded = decodeSyncPacket(raw);
                 if (!decoded || typeof decoded !== 'object') {
-                    showToast('Geen geldige CWPKG-pakketcode gevonden in de geplakte tekst.', 'error');
+                    showToast('Geen geldige code gevonden in de geplakte tekst.', 'error');
                     return;
                 }
                 window.applySyncedWorkspacePayload(decoded);
                 saveState();
                 closeModal();
-                showToast('WhatsApp-pakket ingeladen! Rooster, codes en werkplekken zijn bijgewerkt.', 'success');
+                showToast('Update ingeladen! Rooster, codes en werkplekken zijn bijgewerkt.', 'success');
             } catch (err) {
-                showToast('Kon het pakket niet verwerken. Controleer of de volledige code is gekopieerd.', 'error');
+                showToast('Kon de update niet verwerken. Controleer of de volledige code is gekopieerd.', 'error');
             }
         }
 
