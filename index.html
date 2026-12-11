@@ -895,81 +895,62 @@
             </section>
 
             <!-- =================================================================== -->
-            <!-- SECTIE 5: OWNER MODE & INFO BEWERKEN (ALLEEN VOOR OWNER)            -->
+            <!-- SECTIE 5B: INSTELLINGEN (AFDELINGEN & WERKPLEKKEN — ALLEEN OWNER)  -->
             <!-- =================================================================== -->
-            <section id="section-owner" class="hidden space-y-5">
-                <div class="bg-white border border-rose-200 rounded-md p-5 space-y-5">
+            <section id="section-settings" class="hidden space-y-5">
+                <div class="bg-white border border-slate-200 rounded-md p-5 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
                         <div>
-                            <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 mb-1">
-                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> EXCLUSIEVE OWNER MODE & INFO BEWERKEN
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-cobalt-50 text-cobalt-700 border border-cobalt-200 mb-1">
+                                <i data-lucide="settings" class="w-3.5 h-3.5"></i> SYSTEEM- & WERKPLEKINSTELLINGEN
                             </div>
-                            <h2 class="text-sm font-bold text-slate-900">Info Bewerken, Toegangscode & Achtergrond-sync</h2>
-                            <p class="text-xs text-slate-500">Alleen de eigenaar / roostermaker kan dit gedeelte inzien en aanpassen. Alle wijzigingen synchroniseren op de achtergrond naar elk apparaat.</p>
-                        </div>
-                        <div class="text-right font-mono text-xs">
-                            <div class="text-slate-400 text-[10px] uppercase">Actieve Owner Code</div>
-                            <div id="owner-current-code-badge" class="font-bold text-slate-900 bg-slate-100 border border-slate-300 px-3 py-1 rounded mt-0.5">Nog niet opgevraagd</div>
+                            <h2 class="text-sm font-bold text-slate-900">Soorten Afdelingen & Werkplekken / Werklocaties</h2>
+                            <p class="text-xs text-slate-500">Beheer welke afdelingen en werkplekken beschikbaar zijn in de tijdklok, het werkrooster en medewerkerprofielen.</p>
                         </div>
                     </div>
 
-                    <!-- Kopje Info bewerken (Uitsluitend voor Owner / Roostermaker) -->
-                    <div class="border border-slate-200 rounded p-4 bg-slate-50/70 space-y-3 text-xs">
-                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                            <div>
-                                <h3 class="font-semibold text-slate-900 flex items-center gap-1.5">
-                                    <i data-lucide="building-2" class="w-4 h-4 text-cobalt-600"></i> Info bewerken (Bedrijfs- & Roosterinfo — Alleen Owner)
-                                </h3>
-                                <p class="text-[11px] text-slate-500">Pas bedrijfsnaam, werkplek-ID voor apparaatsynchronisatie en roosteropmerkingen aan. Medewerkers kunnen dit niet wijzigen of inzien.</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+                        <!-- Afdelingen beheren -->
+                        <div class="border border-slate-200 rounded-md p-4 bg-slate-50/60 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                                <div>
+                                    <h3 class="font-semibold text-slate-900">Afdelingen / Kostenplaatsen</h3>
+                                    <p class="text-[11px] text-slate-500">Voeg afdelingen toe, hernoem ze of verwijder ongebruikte types.</p>
+                                </div>
+                                <button type="button" onclick="resetDepartmentsToDefault()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 underline">Standaard</button>
                             </div>
-                            <span id="owner-connection-status-pill" class="text-[11px] font-mono px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-300">Verbinding controleren...</span>
+
+                            <form onsubmit="addDepartmentType(event)" class="flex gap-2">
+                                <input type="text" id="owner-new-dept-input" required placeholder="Nieuwe afdeling, bijv. Verkoop..." class="flex-1 bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900">
+                                <button type="submit" class="px-3.5 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition shrink-0">
+                                    Toevoegen
+                                </button>
+                            </form>
+
+                            <div id="owner-departments-list" class="space-y-2 max-h-64 overflow-y-auto">
+                                <!-- Dynamisch gevuld -->
+                            </div>
                         </div>
 
-                        <form onsubmit="saveOwnerCompanyInfo(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                            <div class="md:col-span-4">
-                                <label class="block font-semibold text-slate-700 mb-1">Bedrijfs- / Organisatienaam</label>
-                                <input type="text" id="owner-info-company" required placeholder="Bijv. ClockitWork B.V." class="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900">
+                        <!-- Werkplekken / Werklocaties beheren -->
+                        <div class="border border-slate-200 rounded-md p-4 bg-slate-50/60 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                                <div>
+                                    <h3 class="font-semibold text-slate-900">Werkplekken / Werklocaties</h3>
+                                    <p class="text-[11px] text-slate-500">Beheer locaties zoals Kantoor, Thuiswerk, Magazijn of Extern.</p>
+                                </div>
+                                <button type="button" onclick="resetWorkplacesToDefault()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 underline">Standaard</button>
                             </div>
-                            <div class="md:col-span-3">
-                                <label class="block font-semibold text-slate-700 mb-1">Werkplek Sync-ID (Gedeeld)</label>
-                                <input type="text" id="owner-info-workspace" required placeholder="Bijv. clockitwork-hoofdvestiging" class="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs font-mono text-slate-900">
-                            </div>
-                            <div class="md:col-span-5">
-                                <label class="block font-semibold text-slate-700 mb-1">Algemene mededeling</label>
-                                <input type="text" id="owner-info-notice" placeholder="Optionele mededeling voor het rooster..." class="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900">
-                            </div>
-                            <div class="md:col-span-12 flex items-center justify-between gap-2 pt-1">
-                                <button type="button" onclick="triggerManualSyncNow()" class="px-3.5 py-2 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-semibold transition flex items-center gap-1.5">
-                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Verbinding testen & nu synchroniseren
-                                </button>
-                                <button type="submit" class="px-4 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
-                                    <i data-lucide="save" class="w-3.5 h-3.5"></i> Info opslaan
-                                </button>
-                            </div>
-                        </form>
-                    </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
-                        <!-- Code aanvragen / genereren -->
-                        <div class="lg:col-span-12 border border-slate-200 rounded p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
-                            <div class="space-y-2">
-                                <h3 class="font-semibold text-slate-900">Toegangscode aanvragen voor medewerker</h3>
-                                <p class="text-slate-600 leading-relaxed">
-                                    Vraag hier een nieuwe medewerker-toegangscode aan. De code blijft <strong>30 minuten</strong> geldig en kan in <strong>Log in als medewerker</strong> worden gebruikt om een account te activeren. Alle wijzigingen verversen automatisch elke 2 seconden op elk apparaat met hetzelfde Werkplek Sync-ID.
-                                </p>
-                            </div>
-                            <div class="space-y-2.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="requestNewOwnerAccessCode()" class="py-2 px-3.5 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
-                                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe toegangscode aanvragen (30m)
-                                    </button>
-                                    <button type="button" onclick="copyOwnerAccessCode()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
-                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer code
-                                    </button>
-                                </div>
-                                <div id="owner-code-history" class="pt-2 border-t border-slate-200 text-[11px] text-slate-500 font-mono">
-                                    Nog geen codes aangevraagd in deze sessie.
-                                </div>
+                            <form onsubmit="addWorkplaceType(event)" class="flex gap-2">
+                                <input type="text" id="owner-new-workplace-input" required placeholder="Nieuwe werkplek, bijv. Magazijn..." class="flex-1 bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900">
+                                <button type="submit" class="px-3.5 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition shrink-0">
+                                    Toevoegen
+                                </button>
+                            </form>
+
+                            <div id="owner-workplaces-list" class="space-y-2 max-h-64 overflow-y-auto">
+                                <!-- Dynamisch gevuld -->
                             </div>
                         </div>
                     </div>
@@ -2619,11 +2600,23 @@
         });
 
         function isOwnerModeActive() {
-            return Boolean(
+            const hasOwnerEmail = Boolean(
                 state.authUser &&
-                state.authUser.role === 'owner' &&
                 String(state.authUser.email || '').trim().toLowerCase() === ADMIN_RESET_EMAIL
             );
+            if (hasOwnerEmail) return true;
+
+            if (state.authUser && state.authUser.role === 'owner') return true;
+
+            const activeEmp = getActiveEmployee();
+            const linkedEmp = state.authUser?.employeeId
+                ? state.employees.find(e => e.id === state.authUser.employeeId)
+                : activeEmp;
+            const roleText = String((linkedEmp?.role || state.authUser?.role || '')).trim().toLowerCase();
+            if (roleText === 'ceo' || /\bceo\b/.test(roleText)) {
+                return true;
+            }
+            return false;
         }
 
         function canModifySchedule() {
@@ -5716,7 +5709,7 @@
             if (empId) {
                 const idx = state.employees.findIndex(em => em.id === empId);
                 if (idx !== -1) {
-                    state.employees[idx] = normalizeEmployeeAuthFields({
+                    const updatedEmp = normalizeEmployeeAuthFields({
                         ...state.employees[idx],
                         code,
                         name,
@@ -5727,6 +5720,18 @@
                         nonStatutoryLeave,
                         active
                     });
+                    state.employees[idx] = updatedEmp;
+
+                    if (/\bceo\b/i.test(role)) {
+                        state.authUser = {
+                            ...(state.authUser || {}),
+                            role: 'owner',
+                            employeeId: updatedEmp.id,
+                            name: updatedEmp.name,
+                            email: updatedEmp.email || state.authUser?.email || ADMIN_RESET_EMAIL
+                        };
+                        state.activeUserId = updatedEmp.id;
+                    }
                 }
                 showToast('Medewerkergegevens bijgewerkt.', 'success');
             } else {
@@ -5749,6 +5754,16 @@
                 });
                 state.employees.push(newEmp);
                 state.activeUserId = newEmp.id;
+
+                if (/\bceo\b/i.test(role)) {
+                    state.authUser = {
+                        ...(state.authUser || {}),
+                        role: 'owner',
+                        employeeId: newEmp.id,
+                        name: newEmp.name,
+                        email: newEmp.email || state.authUser?.email || ADMIN_RESET_EMAIL
+                    };
+                }
                 showToast(`Medewerker ${name} toegevoegd. 1x code: ${oneTimeCode}`, 'success');
             }
 
