@@ -987,26 +987,23 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'clockitwork-shared-org';
         const NTFY_BASE = 'https://ntfy.sh';
-        const JSONBLOB_MIRROR_URL = 'https://jsonblob.com/api/jsonBlob';
         let db = null;
         let auth = null;
         let cloudReady = false;
+        let lastAppliedMessageId = '';
         let lastRemoteUpdatedAt = '';
         let unsubscribeCloud = null;
         let isApplyingRemoteUpdate = false;
         let localChannel = null;
         let backgroundSyncTimer = null;
         let sseSource = null;
+        let wsSource = null;
         let connectionHealthy = false;
         let lastSyncTimestampLabel = '';
-        const DEVICE_INSTANCE_ID = 'dev-' + Math.random().toString(36).slice(2, 10);
+        const DEVICE_INSTANCE_ID = 'dev-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
+        const chunkBuffer = {};
 
-        function parseIsoMs(isoStr) {
-            const ms = Date.parse(String(isoStr || ''));
-            return Number.isFinite(ms) ? ms : 0;
-        }
-
-        function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+        function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
             const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
             const mergedOptions = controller ? { ...options, signal: controller.signal } : options;
@@ -1016,6 +1013,14 @@
         }
 
         function getNormalizedWorkspaceId() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlWs = urlParams.get('ws') || urlParams.get('sync');
+                if (urlWs && urlWs.trim()) {
+                    return urlWs.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'hoofdvestiging';
+                }
+            } catch (e) {}
+
             const raw = window.getWorkspaceSyncId ? window.getWorkspaceSyncId() : 'hoofdvestiging';
             const cleaned = String(raw || 'hoofdvestiging')
                 .trim()
@@ -1026,7 +1031,7 @@
 
         function getNtfyTopic() {
             const wsId = getNormalizedWorkspaceId();
-            return `clockitwork_v4_live_${wsId}`;
+            return `clockitwork_gh_sync_v6_${wsId}`;
         }
 
         function getCloudSyncEndpoints() {
@@ -1051,44 +1056,109 @@
             endpoints.push({
                 type: 'ntfy',
                 topic,
-                pollUrl: `${NTFY_BASE}/${topic}/json?poll=1&since=72h`,
+                pollUrl: `${NTFY_BASE}/${topic}/json?poll=1&since=all`,
                 pubUrl: `${NTFY_BASE}/${topic}`
             });
 
             return endpoints;
         }
 
-        function startLiveEventStream() {
-            try {
-                if (sseSource) {
-                    sseSource.close();
-                    sseSource = null;
+        function handleIncomingNtfyObject(parsed, evtId = '') {
+            if (!parsed || typeof parsed !== 'object') return false;
+            if (parsed.senderId && parsed.senderId === DEVICE_INSTANCE_ID) return true;
+
+            // Ondersteun opgesplitste pakketten zodat grote roosters (>3.5KB) nooit worden afgekapt op mobiel
+            if (parsed.chunkGroupId && typeof parsed.chunkIndex === 'number' && typeof parsed.totalChunks === 'number') {
+                const gid = String(parsed.chunkGroupId);
+                if (!chunkBuffer[gid]) {
+                    chunkBuffer[gid] = {
+                        total: parsed.totalChunks,
+                        parts: new Array(parsed.totalChunks).fill(null),
+                        updatedAt: parsed.updatedAt || '',
+                        senderId: parsed.senderId || ''
+                    };
                 }
-                const topic = getNtfyTopic();
-                sseSource = new EventSource(`${NTFY_BASE}/${topic}/sse?since=10m`);
-                sseSource.onopen = () => {
+                chunkBuffer[gid].parts[parsed.chunkIndex] = parsed.chunkData || '';
+                if (chunkBuffer[gid].parts.every(p => typeof p === 'string')) {
+                    const fullPayloadJson = chunkBuffer[gid].parts.join('');
+                    const completedMeta = {
+                        msgId: gid,
+                        payloadJson: fullPayloadJson,
+                        senderId: chunkBuffer[gid].senderId,
+                        updatedAt: chunkBuffer[gid].updatedAt
+                    };
+                    delete chunkBuffer[gid];
+                    applyRemoteEnvelopeIfNewer(completedMeta, gid);
+                }
+                return true;
+            }
+
+            if (parsed.payloadJson) {
+                applyRemoteEnvelopeIfNewer(parsed, evtId || parsed.msgId || '');
+                return true;
+            }
+            return false;
+        }
+
+        function startLiveEventStream() {
+            const topic = getNtfyTopic();
+
+            // 1. WebSocket stream (werkt op iPhone Safari, Android Chrome én laptop)
+            try {
+                if (wsSource) {
+                    wsSource.close();
+                    wsSource = null;
+                }
+                wsSource = new WebSocket(`wss://ntfy.sh/${topic}/ws`);
+                wsSource.onopen = () => {
                     connectionHealthy = true;
                     lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
                 };
-                sseSource.onmessage = async (event) => {
+                wsSource.onmessage = (event) => {
                     if (!event || !event.data || isApplyingRemoteUpdate) return;
                     try {
                         const evt = JSON.parse(event.data);
                         if (evt && evt.event === 'message' && evt.message) {
                             const parsed = JSON.parse(evt.message);
-                            if (parsed && parsed.senderId !== DEVICE_INSTANCE_ID && parsed.payloadJson) {
+                            if (handleIncomingNtfyObject(parsed, evt.id || '')) {
                                 connectionHealthy = true;
                                 lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                                 updateSyncIndicator(true, `Live bijgewerkt • ${lastSyncTimestampLabel}`);
-                                await applyRemoteEnvelopeIfNewer(parsed);
                             }
                         }
                     } catch (e) {}
                 };
-                sseSource.onerror = () => {
-                    // Polling neemt het naadloos over als SSE even verbreekt
+                wsSource.onerror = () => {};
+            } catch (e) {}
+
+            // 2. EventSource (SSE) als tweede live kanaal
+            try {
+                if (sseSource) {
+                    sseSource.close();
+                    sseSource = null;
+                }
+                sseSource = new EventSource(`${NTFY_BASE}/${topic}/sse`);
+                sseSource.onopen = () => {
+                    connectionHealthy = true;
+                    lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
                 };
+                sseSource.onmessage = (event) => {
+                    if (!event || !event.data || isApplyingRemoteUpdate) return;
+                    try {
+                        const evt = JSON.parse(event.data);
+                        if (evt && evt.event === 'message' && evt.message) {
+                            const parsed = JSON.parse(evt.message);
+                            if (handleIncomingNtfyObject(parsed, evt.id || '')) {
+                                connectionHealthy = true;
+                                lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                                updateSyncIndicator(true, `Live bijgewerkt • ${lastSyncTimestampLabel}`);
+                            }
+                        }
+                    } catch (e) {}
+                };
+                sseSource.onerror = () => {};
             } catch (e) {}
         }
 
@@ -1099,49 +1169,74 @@
             for (const ep of endpoints) {
                 try {
                     if (ep.type === 'rtdb') {
-                        const res = await fetchWithTimeout(ep.url, { cache: 'no-store' }, 4000);
+                        const res = await fetchWithTimeout(ep.url, { cache: 'no-store' }, 4500);
                         if (!res.ok) continue;
 
                         const rawText = await res.text();
                         connectionHealthy = true;
                         lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                        updateSyncIndicator(true, `Verbonden • ${lastSyncTimestampLabel}`);
+                        updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
 
                         if (!rawText || rawText === 'null') return true;
                         const remoteData = JSON.parse(rawText);
                         if (!remoteData || !remoteData.payloadJson) return true;
 
-                        return applyRemoteEnvelopeIfNewer(remoteData);
+                        return applyRemoteEnvelopeIfNewer(remoteData, remoteData.msgId || '');
                     } else if (ep.type === 'ntfy') {
-                        const res = await fetchWithTimeout(ep.pollUrl, { cache: 'no-store' }, 4500);
+                        const cacheBustUrl = `${ep.pollUrl}&_t=${Date.now()}`;
+                        const res = await fetchWithTimeout(cacheBustUrl, { cache: 'no-store' }, 5500);
                         if (!res.ok) continue;
                         const text = await res.text();
                         const lines = text.trim().split('\n').filter(Boolean);
                         connectionHealthy = true;
                         lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                        updateSyncIndicator(true, `Verbonden • ${lastSyncTimestampLabel}`);
+                        updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
 
-                        let newestEnvelope = null;
-                        let newestMs = 0;
+                        // Verwerk alle berichten in volgorde zodat zowel losse als gechunkte berichten compleet binnenkomen
+                        let foundAnyMessage = false;
+                        const tempChunks = {};
+                        let latestCompleteEnvelope = null;
+                        let latestCompleteId = '';
+
                         for (let i = 0; i < lines.length; i++) {
                             try {
                                 const evt = JSON.parse(lines[i]);
                                 if (evt && evt.event === 'message' && evt.message) {
                                     const parsed = JSON.parse(evt.message);
-                                    if (parsed && parsed.payloadJson) {
-                                        const ms = parseIsoMs(parsed.updatedAt) || ((evt.time || 0) * 1000);
-                                        if (ms >= newestMs) {
-                                            newestMs = ms;
-                                            newestEnvelope = parsed;
+                                    if (!parsed || typeof parsed !== 'object') continue;
+                                    foundAnyMessage = true;
+
+                                    if (parsed.chunkGroupId && typeof parsed.chunkIndex === 'number' && typeof parsed.totalChunks === 'number') {
+                                        const gid = String(parsed.chunkGroupId);
+                                        if (!tempChunks[gid]) {
+                                            tempChunks[gid] = {
+                                                total: parsed.totalChunks,
+                                                parts: new Array(parsed.totalChunks).fill(null),
+                                                updatedAt: parsed.updatedAt || '',
+                                                senderId: parsed.senderId || ''
+                                            };
                                         }
+                                        tempChunks[gid].parts[parsed.chunkIndex] = parsed.chunkData || '';
+                                        if (tempChunks[gid].parts.every(p => typeof p === 'string')) {
+                                            latestCompleteEnvelope = {
+                                                msgId: gid,
+                                                payloadJson: tempChunks[gid].parts.join(''),
+                                                senderId: tempChunks[gid].senderId,
+                                                updatedAt: tempChunks[gid].updatedAt
+                                            };
+                                            latestCompleteId = gid;
+                                        }
+                                    } else if (parsed.payloadJson) {
+                                        latestCompleteEnvelope = parsed;
+                                        latestCompleteId = String(evt.id || parsed.msgId || '');
                                     }
                                 }
                             } catch (e) {}
                         }
-                        if (newestEnvelope) {
-                            return applyRemoteEnvelopeIfNewer(newestEnvelope);
-                        } else if (typeof window.hasMeaningfulLocalData === 'function' && window.hasMeaningfulLocalData()) {
-                            // Eerste apparaat in dit Sync-ID zet direct de huidige staat klaar voor andere apparaten
+
+                        if (latestCompleteEnvelope) {
+                            return applyRemoteEnvelopeIfNewer(latestCompleteEnvelope, latestCompleteId);
+                        } else if (!foundAnyMessage && typeof window.hasMeaningfulLocalData === 'function' && window.hasMeaningfulLocalData()) {
                             if (typeof window.pushSharedWorkspaceState === 'function') {
                                 await window.pushSharedWorkspaceState(true);
                             }
@@ -1154,33 +1249,20 @@
             }
 
             connectionHealthy = false;
-            updateSyncIndicator(false, navigator.onLine === false ? 'Offline (lokale wachtrij)' : 'Verbinding opnieuw proberen...');
+            updateSyncIndicator(false, navigator.onLine === false ? 'Offline (lokale wachtrij)' : 'Opnieuw verbinden...');
             return false;
         }
 
-        async function applyRemoteEnvelopeIfNewer(remoteData) {
+        async function applyRemoteEnvelopeIfNewer(remoteData, eventId = '') {
+            if (!remoteData || !remoteData.payloadJson) return true;
             if (remoteData.senderId && remoteData.senderId === DEVICE_INSTANCE_ID) return true;
 
-            const remoteStamp = String(remoteData.updatedAt || '');
-            const remoteMs = parseIsoMs(remoteStamp);
-            const lastAppliedMs = parseIsoMs(lastRemoteUpdatedAt);
+            const uniqueId = String(eventId || remoteData.msgId || remoteData.updatedAt || '');
+            if (uniqueId && uniqueId === lastAppliedMessageId) return true;
 
-            if (remoteStamp && remoteStamp === lastRemoteUpdatedAt) return true;
-            if (remoteMs > 0 && lastAppliedMs > 0 && remoteMs < lastAppliedMs) return true;
+            if (uniqueId) lastAppliedMessageId = uniqueId;
+            if (remoteData.updatedAt) lastRemoteUpdatedAt = String(remoteData.updatedAt);
 
-            const localStamp = typeof window.getLocalDataUpdatedAt === 'function' ? String(window.getLocalDataUpdatedAt() || '') : '';
-            const localMs = parseIsoMs(localStamp);
-            const hasLocalQueue = typeof window.hasPendingSyncQueue === 'function' && window.hasPendingSyncQueue();
-            const localHasData = typeof window.hasMeaningfulLocalData === 'function' ? window.hasMeaningfulLocalData() : false;
-
-            if (hasLocalQueue && localHasData && localMs > remoteMs) {
-                if (typeof window.pushSharedWorkspaceState === 'function') {
-                    await window.pushSharedWorkspaceState(true);
-                }
-                return true;
-            }
-
-            if (remoteStamp) lastRemoteUpdatedAt = remoteStamp;
             isApplyingRemoteUpdate = true;
             try {
                 window.applySyncedWorkspacePayload(remoteData.payloadJson);
@@ -1193,47 +1275,89 @@
         async function pushToSharedCloud(payloadJson, updatedAt) {
             if (navigator.onLine === false) return false;
             const endpoints = getCloudSyncEndpoints();
-            const envelope = JSON.stringify({
-                payloadJson,
-                workspaceId: getNormalizedWorkspaceId(),
-                senderId: DEVICE_INSTANCE_ID,
-                updatedAt
-            });
+            const msgId = `${DEVICE_INSTANCE_ID}-${Date.now()}`;
             let anySuccess = false;
 
             for (const ep of endpoints) {
                 try {
                     if (ep.type === 'rtdb') {
+                        const envelope = JSON.stringify({
+                            msgId,
+                            payloadJson,
+                            workspaceId: getNormalizedWorkspaceId(),
+                            senderId: DEVICE_INSTANCE_ID,
+                            updatedAt
+                        });
                         const res = await fetchWithTimeout(ep.url, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: envelope
-                        }, 4500);
+                        }, 5500);
                         if (res.ok) anySuccess = true;
                     } else if (ep.type === 'ntfy') {
-                        const res = await fetchWithTimeout(ep.pubUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Title': 'ClockitWorkSync',
-                                'Cache': 'yes'
-                            },
-                            body: envelope
-                        }, 4500);
-                        if (res.ok) anySuccess = true;
+                        // Splits grote payloads automatisch in blokken van 3000 tekens zodat ntfy.sh nooit 413 geeft
+                        const MAX_CHUNK_SIZE = 3000;
+                        if (payloadJson.length <= MAX_CHUNK_SIZE) {
+                            const envelope = JSON.stringify({
+                                msgId,
+                                payloadJson,
+                                workspaceId: getNormalizedWorkspaceId(),
+                                senderId: DEVICE_INSTANCE_ID,
+                                updatedAt
+                            });
+                            const res = await fetchWithTimeout(ep.pubUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'Title': 'ClockitWorkSync',
+                                    'Cache': 'yes'
+                                },
+                                body: envelope
+                            }, 5500);
+                            if (res.ok) anySuccess = true;
+                        } else {
+                            const totalChunks = Math.ceil(payloadJson.length / MAX_CHUNK_SIZE);
+                            let allChunksOk = true;
+                            for (let idx = 0; idx < totalChunks; idx++) {
+                                const chunkData = payloadJson.slice(idx * MAX_CHUNK_SIZE, (idx + 1) * MAX_CHUNK_SIZE);
+                                const chunkEnvelope = JSON.stringify({
+                                    chunkGroupId: msgId,
+                                    chunkIndex: idx,
+                                    totalChunks,
+                                    chunkData,
+                                    workspaceId: getNormalizedWorkspaceId(),
+                                    senderId: DEVICE_INSTANCE_ID,
+                                    updatedAt
+                                });
+                                const res = await fetchWithTimeout(ep.pubUrl, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Title': 'ClockitWorkSyncChunk',
+                                        'Cache': 'yes'
+                                    },
+                                    body: chunkEnvelope
+                                }, 5500);
+                                if (!res.ok) {
+                                    allChunksOk = false;
+                                    break;
+                                }
+                            }
+                            if (allChunksOk) anySuccess = true;
+                        }
                     }
                 } catch (e) {}
             }
 
             if (anySuccess) {
                 connectionHealthy = true;
+                lastAppliedMessageId = msgId;
                 lastRemoteUpdatedAt = updatedAt;
                 lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                updateSyncIndicator(true, `Verbonden • ${lastSyncTimestampLabel}`);
+                updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
                 return true;
             }
 
             connectionHealthy = false;
-            updateSyncIndicator(false, 'Verbinding opnieuw proberen...');
+            updateSyncIndicator(false, 'Opnieuw verbinden...');
             return false;
         }
 
@@ -1248,7 +1372,7 @@
                             isApplyingRemoteUpdate = true;
                             try {
                                 window.applySyncedWorkspacePayload(event.data.payloadJson);
-                                updateSyncIndicator(true, 'Op de achtergrond gesynchroniseerd');
+                                updateSyncIndicator(true, 'Live gesynchroniseerd');
                             } finally {
                                 isApplyingRemoteUpdate = false;
                             }
@@ -1268,9 +1392,6 @@
                     await flushPendingCloudQueue();
                 } else if (navigator.onLine !== false) {
                     await pullFromSharedCloud();
-                    if (cloudReady && db && auth?.currentUser && typeof window.pushSharedWorkspaceState === 'function') {
-                        await window.pushSharedWorkspaceState(true);
-                    }
                 }
             }, 2000);
         }
@@ -1293,7 +1414,12 @@
                 startLiveEventStream();
                 flushPendingCloudQueue();
             });
-            window.addEventListener('offline', () => {});
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    startLiveEventStream();
+                    pullFromSharedCloud();
+                }
+            });
             await pullFromSharedCloud();
 
             try {
@@ -1362,7 +1488,6 @@
             const payloadJson = JSON.stringify(payload);
             const updatedAt = payload.lastSyncedAt || new Date().toISOString();
 
-            // Altijd direct lokaal uitzenden naar alle geopende vensters/tabbladen
             try {
                 if (localChannel) {
                     localChannel.postMessage({ payloadJson });
@@ -1404,6 +1529,7 @@
         };
 
         window.restartWorkspaceSubscription = function () {
+            lastAppliedMessageId = '';
             lastRemoteUpdatedAt = '';
             initLocalBroadcastChannel();
             startLiveEventStream();
@@ -1419,10 +1545,10 @@
             if (!pill) return;
             const wsId = getNormalizedWorkspaceId();
             if (isConnected) {
-                pill.textContent = statusText ? `${statusText} (${wsId})` : `Verbonden (${wsId})`;
+                pill.textContent = statusText ? `${statusText} (${wsId})` : `Live verbonden (${wsId})`;
                 pill.className = 'text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200';
             } else {
-                pill.textContent = statusText ? `${statusText} (${wsId})` : `Lokaal / Wacht op verbinding (${wsId})`;
+                pill.textContent = statusText ? `${statusText} (${wsId})` : `Verbinden... (${wsId})`;
                 pill.className = 'text-[11px] font-mono px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200';
             }
         }
