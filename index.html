@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- MQTT.js voor directe Cross-Device Realtime Sync met Retained State -->
+    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -987,6 +989,10 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'clockitwork-shared-org';
         const NTFY_BASE = 'https://ntfy.sh';
+        const MQTT_BROKERS = [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt'
+        ];
         let db = null;
         let auth = null;
         let cloudReady = false;
@@ -998,6 +1004,10 @@
         let backgroundSyncTimer = null;
         let sseSource = null;
         let wsSource = null;
+        let mqttClient = null;
+        let mqttConnected = false;
+        let mqttBrokerIdx = 0;
+        let lastRetainedPayloadJson = null;
         let connectionHealthy = false;
         let lastSyncTimestampLabel = '';
         const DEVICE_INSTANCE_ID = 'dev-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
@@ -1031,7 +1041,80 @@
 
         function getNtfyTopic() {
             const wsId = getNormalizedWorkspaceId();
-            return `clockitwork_gh_sync_v6_${wsId}`;
+            return `clockitwork_gh_sync_v7_${wsId}`;
+        }
+
+        function getMqttTopic() {
+            const wsId = getNormalizedWorkspaceId();
+            return `clockitwork/live/v7/${wsId}/state`;
+        }
+
+        function startMqttRealtimeSync() {
+            try {
+                if (typeof window.mqtt === 'undefined' || !window.mqtt.connect) return;
+                if (mqttClient) {
+                    try { mqttClient.end(true); } catch (e) {}
+                    mqttClient = null;
+                    mqttConnected = false;
+                }
+
+                const brokerUrl = MQTT_BROKERS[mqttBrokerIdx % MQTT_BROKERS.length];
+                const topic = getMqttTopic();
+                mqttClient = window.mqtt.connect(brokerUrl, {
+                    clientId: 'cw_' + DEVICE_INSTANCE_ID,
+                    clean: true,
+                    reconnectPeriod: 2500,
+                    connectTimeout: 8000,
+                    keepalive: 25
+                });
+
+                mqttClient.on('connect', () => {
+                    mqttConnected = true;
+                    connectionHealthy = true;
+                    lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateSyncIndicator(true, `Realtime verbonden • ${lastSyncTimestampLabel}`);
+                    mqttClient.subscribe(topic, { qos: 1 }, () => {
+                        if (lastRetainedPayloadJson) {
+                            publishMqttRetained(lastRetainedPayloadJson);
+                        }
+                    });
+                });
+
+                mqttClient.on('message', (recvTopic, messageBuf) => {
+                    if (isApplyingRemoteUpdate) return;
+                    try {
+                        const raw = typeof messageBuf === 'string' ? messageBuf : new TextDecoder().decode(messageBuf);
+                        if (!raw) return;
+                        const parsed = JSON.parse(raw);
+                        if (handleIncomingNtfyObject(parsed, parsed.msgId || '')) {
+                            connectionHealthy = true;
+                            lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                            updateSyncIndicator(true, `Live bijgewerkt • ${lastSyncTimestampLabel}`);
+                        }
+                    } catch (e) {}
+                });
+
+                mqttClient.on('error', () => {
+                    mqttConnected = false;
+                    mqttBrokerIdx++;
+                });
+
+                mqttClient.on('close', () => {
+                    mqttConnected = false;
+                });
+            } catch (e) {}
+        }
+
+        function publishMqttRetained(envelopeJson) {
+            lastRetainedPayloadJson = envelopeJson;
+            if (!mqttClient || !mqttConnected) return false;
+            try {
+                const topic = getMqttTopic();
+                mqttClient.publish(topic, envelopeJson, { qos: 1, retain: true });
+                return true;
+            } catch (e) {
+                return false;
+            }
         }
 
         function getCloudSyncEndpoints() {
@@ -1278,40 +1361,33 @@
             const msgId = `${DEVICE_INSTANCE_ID}-${Date.now()}`;
             let anySuccess = false;
 
+            const directEnvelope = JSON.stringify({
+                msgId,
+                payloadJson,
+                workspaceId: getNormalizedWorkspaceId(),
+                senderId: DEVICE_INSTANCE_ID,
+                updatedAt
+            });
+            if (publishMqttRetained(directEnvelope)) {
+                anySuccess = true;
+            }
+
             for (const ep of endpoints) {
                 try {
                     if (ep.type === 'rtdb') {
-                        const envelope = JSON.stringify({
-                            msgId,
-                            payloadJson,
-                            workspaceId: getNormalizedWorkspaceId(),
-                            senderId: DEVICE_INSTANCE_ID,
-                            updatedAt
-                        });
                         const res = await fetchWithTimeout(ep.url, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
-                            body: envelope
+                            body: directEnvelope
                         }, 5500);
                         if (res.ok) anySuccess = true;
                     } else if (ep.type === 'ntfy') {
-                        // Splits grote payloads automatisch in blokken van 3000 tekens zodat ntfy.sh nooit 413 geeft
+                        // Verstuur zonder aangepaste HTTP-headers zodat mobiele browsers geen CORS-preflight blokkeren
                         const MAX_CHUNK_SIZE = 3000;
                         if (payloadJson.length <= MAX_CHUNK_SIZE) {
-                            const envelope = JSON.stringify({
-                                msgId,
-                                payloadJson,
-                                workspaceId: getNormalizedWorkspaceId(),
-                                senderId: DEVICE_INSTANCE_ID,
-                                updatedAt
-                            });
                             const res = await fetchWithTimeout(ep.pubUrl, {
                                 method: 'POST',
-                                headers: {
-                                    'Title': 'ClockitWorkSync',
-                                    'Cache': 'yes'
-                                },
-                                body: envelope
+                                body: directEnvelope
                             }, 5500);
                             if (res.ok) anySuccess = true;
                         } else {
@@ -1330,10 +1406,6 @@
                                 });
                                 const res = await fetchWithTimeout(ep.pubUrl, {
                                     method: 'POST',
-                                    headers: {
-                                        'Title': 'ClockitWorkSyncChunk',
-                                        'Cache': 'yes'
-                                    },
                                     body: chunkEnvelope
                                 }, 5500);
                                 if (!res.ok) {
@@ -1408,14 +1480,17 @@
 
         async function initCloudSync() {
             initLocalBroadcastChannel();
+            startMqttRealtimeSync();
             startLiveEventStream();
             startBackgroundSyncLoop();
             window.addEventListener('online', () => {
+                startMqttRealtimeSync();
                 startLiveEventStream();
                 flushPendingCloudQueue();
             });
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) {
+                    if (!mqttConnected) startMqttRealtimeSync();
                     startLiveEventStream();
                     pullFromSharedCloud();
                 }
@@ -1531,7 +1606,9 @@
         window.restartWorkspaceSubscription = function () {
             lastAppliedMessageId = '';
             lastRemoteUpdatedAt = '';
+            lastRetainedPayloadJson = null;
             initLocalBroadcastChannel();
+            startMqttRealtimeSync();
             startLiveEventStream();
             pullFromSharedCloud();
             if (cloudReady) {
