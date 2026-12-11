@@ -986,7 +986,8 @@
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'clockitwork-shared-org';
-        const DEFAULT_KV_ENDPOINT_BASE = 'https://kvdb.io/8vM9xK4pQ2nR7wL5tY3zA1';
+        const NTFY_BASE = 'https://ntfy.sh';
+        const JSONBLOB_MIRROR_URL = 'https://jsonblob.com/api/jsonBlob';
         let db = null;
         let auth = null;
         let cloudReady = false;
@@ -995,8 +996,10 @@
         let isApplyingRemoteUpdate = false;
         let localChannel = null;
         let backgroundSyncTimer = null;
+        let sseSource = null;
         let connectionHealthy = false;
         let lastSyncTimestampLabel = '';
+        const DEVICE_INSTANCE_ID = 'dev-' + Math.random().toString(36).slice(2, 10);
 
         function parseIsoMs(isoStr) {
             const ms = Date.parse(String(isoStr || ''));
@@ -1021,6 +1024,11 @@
             return cleaned || 'hoofdvestiging';
         }
 
+        function getNtfyTopic() {
+            const wsId = getNormalizedWorkspaceId();
+            return `clockitwork_v4_live_${wsId}`;
+        }
+
         function getCloudSyncEndpoints() {
             const wsId = encodeURIComponent(getNormalizedWorkspaceId());
             const endpoints = [];
@@ -1039,18 +1047,49 @@
                 });
             }
 
-            endpoints.push({
-                type: 'kv',
-                url: `${DEFAULT_KV_ENDPOINT_BASE}/cw_ws_${wsId}`
-            });
+            const topic = getNtfyTopic();
             endpoints.push({
                 type: 'ntfy',
-                topic: `clockitwork_sync_${wsId}`,
-                pollUrl: `https://ntfy.sh/clockitwork_sync_${wsId}/json?poll=1&since=24h`,
-                pubUrl: `https://ntfy.sh/clockitwork_sync_${wsId}`
+                topic,
+                pollUrl: `${NTFY_BASE}/${topic}/json?poll=1&since=72h`,
+                pubUrl: `${NTFY_BASE}/${topic}`
             });
 
             return endpoints;
+        }
+
+        function startLiveEventStream() {
+            try {
+                if (sseSource) {
+                    sseSource.close();
+                    sseSource = null;
+                }
+                const topic = getNtfyTopic();
+                sseSource = new EventSource(`${NTFY_BASE}/${topic}/sse?since=10m`);
+                sseSource.onopen = () => {
+                    connectionHealthy = true;
+                    lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
+                };
+                sseSource.onmessage = async (event) => {
+                    if (!event || !event.data || isApplyingRemoteUpdate) return;
+                    try {
+                        const evt = JSON.parse(event.data);
+                        if (evt && evt.event === 'message' && evt.message) {
+                            const parsed = JSON.parse(evt.message);
+                            if (parsed && parsed.senderId !== DEVICE_INSTANCE_ID && parsed.payloadJson) {
+                                connectionHealthy = true;
+                                lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                                updateSyncIndicator(true, `Live bijgewerkt • ${lastSyncTimestampLabel}`);
+                                await applyRemoteEnvelopeIfNewer(parsed);
+                            }
+                        }
+                    } catch (e) {}
+                };
+                sseSource.onerror = () => {
+                    // Polling neemt het naadloos over als SSE even verbreekt
+                };
+            } catch (e) {}
         }
 
         async function pullFromSharedCloud() {
@@ -1059,17 +1098,8 @@
 
             for (const ep of endpoints) {
                 try {
-                    if (ep.type === 'rtdb' || ep.type === 'kv') {
+                    if (ep.type === 'rtdb') {
                         const res = await fetchWithTimeout(ep.url, { cache: 'no-store' }, 4000);
-                        if (res.status === 404 && ep.type === 'kv') {
-                            connectionHealthy = true;
-                            lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                            updateSyncIndicator(true, `Verbonden • ${lastSyncTimestampLabel}`);
-                            if (typeof window.pushSharedWorkspaceState === 'function') {
-                                await window.pushSharedWorkspaceState(true);
-                            }
-                            return true;
-                        }
                         if (!res.ok) continue;
 
                         const rawText = await res.text();
@@ -1083,28 +1113,38 @@
 
                         return applyRemoteEnvelopeIfNewer(remoteData);
                     } else if (ep.type === 'ntfy') {
-                        const res = await fetchWithTimeout(ep.pollUrl, { cache: 'no-store' }, 4000);
+                        const res = await fetchWithTimeout(ep.pollUrl, { cache: 'no-store' }, 4500);
                         if (!res.ok) continue;
-                        const lines = (await res.text()).trim().split('\n').filter(Boolean);
+                        const text = await res.text();
+                        const lines = text.trim().split('\n').filter(Boolean);
                         connectionHealthy = true;
                         lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                         updateSyncIndicator(true, `Verbonden • ${lastSyncTimestampLabel}`);
 
                         let newestEnvelope = null;
-                        for (let i = lines.length - 1; i >= 0; i--) {
+                        let newestMs = 0;
+                        for (let i = 0; i < lines.length; i++) {
                             try {
                                 const evt = JSON.parse(lines[i]);
                                 if (evt && evt.event === 'message' && evt.message) {
                                     const parsed = JSON.parse(evt.message);
                                     if (parsed && parsed.payloadJson) {
-                                        newestEnvelope = parsed;
-                                        break;
+                                        const ms = parseIsoMs(parsed.updatedAt) || ((evt.time || 0) * 1000);
+                                        if (ms >= newestMs) {
+                                            newestMs = ms;
+                                            newestEnvelope = parsed;
+                                        }
                                     }
                                 }
                             } catch (e) {}
                         }
                         if (newestEnvelope) {
                             return applyRemoteEnvelopeIfNewer(newestEnvelope);
+                        } else if (typeof window.hasMeaningfulLocalData === 'function' && window.hasMeaningfulLocalData()) {
+                            // Eerste apparaat in dit Sync-ID zet direct de huidige staat klaar voor andere apparaten
+                            if (typeof window.pushSharedWorkspaceState === 'function') {
+                                await window.pushSharedWorkspaceState(true);
+                            }
                         }
                         return true;
                     }
@@ -1119,19 +1159,28 @@
         }
 
         async function applyRemoteEnvelopeIfNewer(remoteData) {
+            if (remoteData.senderId && remoteData.senderId === DEVICE_INSTANCE_ID) return true;
+
             const remoteStamp = String(remoteData.updatedAt || '');
+            const remoteMs = parseIsoMs(remoteStamp);
+            const lastAppliedMs = parseIsoMs(lastRemoteUpdatedAt);
+
             if (remoteStamp && remoteStamp === lastRemoteUpdatedAt) return true;
+            if (remoteMs > 0 && lastAppliedMs > 0 && remoteMs < lastAppliedMs) return true;
 
             const localStamp = typeof window.getLocalDataUpdatedAt === 'function' ? String(window.getLocalDataUpdatedAt() || '') : '';
+            const localMs = parseIsoMs(localStamp);
             const hasLocalQueue = typeof window.hasPendingSyncQueue === 'function' && window.hasPendingSyncQueue();
-            if (hasLocalQueue && parseIsoMs(localStamp) > parseIsoMs(remoteStamp)) {
+            const localHasData = typeof window.hasMeaningfulLocalData === 'function' ? window.hasMeaningfulLocalData() : false;
+
+            if (hasLocalQueue && localHasData && localMs > remoteMs) {
                 if (typeof window.pushSharedWorkspaceState === 'function') {
                     await window.pushSharedWorkspaceState(true);
                 }
                 return true;
             }
 
-            lastRemoteUpdatedAt = remoteStamp;
+            if (remoteStamp) lastRemoteUpdatedAt = remoteStamp;
             isApplyingRemoteUpdate = true;
             try {
                 window.applySyncedWorkspacePayload(remoteData.payloadJson);
@@ -1147,6 +1196,7 @@
             const envelope = JSON.stringify({
                 payloadJson,
                 workspaceId: getNormalizedWorkspaceId(),
+                senderId: DEVICE_INSTANCE_ID,
                 updatedAt
             });
             let anySuccess = false;
@@ -1158,20 +1208,17 @@
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: envelope
-                        }, 4000);
-                        if (res.ok) anySuccess = true;
-                    } else if (ep.type === 'kv') {
-                        const res = await fetchWithTimeout(ep.url, {
-                            method: 'POST',
-                            body: envelope
-                        }, 4000);
+                        }, 4500);
                         if (res.ok) anySuccess = true;
                     } else if (ep.type === 'ntfy') {
                         const res = await fetchWithTimeout(ep.pubUrl, {
                             method: 'POST',
-                            headers: { 'Title': 'ClockitWorkSync' },
+                            headers: {
+                                'Title': 'ClockitWorkSync',
+                                'Cache': 'yes'
+                            },
                             body: envelope
-                        }, 4000);
+                        }, 4500);
                         if (res.ok) anySuccess = true;
                     }
                 } catch (e) {}
@@ -1240,8 +1287,10 @@
 
         async function initCloudSync() {
             initLocalBroadcastChannel();
+            startLiveEventStream();
             startBackgroundSyncLoop();
             window.addEventListener('online', () => {
+                startLiveEventStream();
                 flushPendingCloudQueue();
             });
             window.addEventListener('offline', () => {});
@@ -1357,6 +1406,7 @@
         window.restartWorkspaceSubscription = function () {
             lastRemoteUpdatedAt = '';
             initLocalBroadcastChannel();
+            startLiveEventStream();
             pullFromSharedCloud();
             if (cloudReady) {
                 subscribeToWorkspaceSync();
@@ -2186,6 +2236,14 @@
 
         window.hasPendingSyncQueue = function () {
             return Array.isArray(state.pendingSyncQueue) && state.pendingSyncQueue.length > 0;
+        };
+
+        window.hasMeaningfulLocalData = function () {
+            const hasMoreThanOwner = Array.isArray(state.employees) && state.employees.length > 1;
+            const hasShifts = Array.isArray(state.shifts) && state.shifts.length > 0;
+            const hasLogs = Array.isArray(state.timeLogs) && state.timeLogs.length > 0;
+            const hasLeaves = Array.isArray(state.leaveRequests) && state.leaveRequests.length > 0;
+            return hasMoreThanOwner || hasShifts || hasLogs || hasLeaves;
         };
 
         window.getLocalDataUpdatedAt = function () {
