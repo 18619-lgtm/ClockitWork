@@ -989,6 +989,8 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'clockitwork-shared-org';
         const NTFY_BASE = 'https://ntfy.sh';
+        const KEYVAL_BASE = 'https://kvdb.io';
+        const KEYVAL_BUCKET = 'clockitwork_v7_bucket';
         const MQTT_BROKERS = [
             'wss://broker.emqx.io:8084/mqtt',
             'wss://broker.hivemq.com:8884/mqtt'
@@ -996,7 +998,7 @@
         let db = null;
         let auth = null;
         let cloudReady = false;
-        let lastAppliedMessageId = '';
+        let lastAppliedFingerprint = '';
         let lastRemoteUpdatedAt = '';
         let unsubscribeCloud = null;
         let isApplyingRemoteUpdate = false;
@@ -1012,6 +1014,19 @@
         let lastSyncTimestampLabel = '';
         const DEVICE_INSTANCE_ID = 'dev-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
         const chunkBuffer = {};
+
+        function computePayloadFingerprint(payloadJson, updatedAt = '') {
+            const raw = String(payloadJson || '');
+            let h1 = 0x811c9dc5;
+            let h2 = 0x01000193;
+            for (let i = 0; i < raw.length; i++) {
+                const c = raw.charCodeAt(i);
+                h1 ^= c;
+                h1 = Math.imul(h1, 0x01000193);
+                h2 = Math.imul(h2 ^ c, 16777619);
+            }
+            return `${raw.length}:${(h1 >>> 0).toString(16)}:${(h2 >>> 0).toString(16)}:${String(updatedAt || '')}`;
+        }
 
         function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
             const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1041,12 +1056,17 @@
 
         function getNtfyTopic() {
             const wsId = getNormalizedWorkspaceId();
-            return `clockitwork_gh_sync_v7_${wsId}`;
+            return `clockitwork_gh_sync_v8_${wsId}`;
+        }
+
+        function getKeyValUrl() {
+            const wsId = encodeURIComponent(getNormalizedWorkspaceId());
+            return `${KEYVAL_BASE}/${KEYVAL_BUCKET}/cw_${wsId}`;
         }
 
         function getMqttTopic() {
             const wsId = getNormalizedWorkspaceId();
-            return `clockitwork/live/v7/${wsId}/state`;
+            return `clockitwork/live/v8/${wsId}/state`;
         }
 
         function startMqttRealtimeSync() {
@@ -1134,6 +1154,11 @@
                     url: `${trimmedCustom}/clockitwork/workspaces/${wsId}.json`
                 });
             }
+
+            endpoints.push({
+                type: 'keyval',
+                url: getKeyValUrl()
+            });
 
             const topic = getNtfyTopic();
             endpoints.push({
@@ -1251,8 +1276,9 @@
 
             for (const ep of endpoints) {
                 try {
-                    if (ep.type === 'rtdb') {
-                        const res = await fetchWithTimeout(ep.url, { cache: 'no-store' }, 4500);
+                    if (ep.type === 'rtdb' || ep.type === 'keyval') {
+                        const sep = ep.url.includes('?') ? '&' : '?';
+                        const res = await fetchWithTimeout(`${ep.url}${sep}_t=${Date.now()}`, { cache: 'no-store' }, 4500);
                         if (!res.ok) continue;
 
                         const rawText = await res.text();
@@ -1260,11 +1286,12 @@
                         lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                         updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
 
-                        if (!rawText || rawText === 'null') return true;
+                        if (!rawText || rawText === 'null') continue;
                         const remoteData = JSON.parse(rawText);
-                        if (!remoteData || !remoteData.payloadJson) return true;
+                        if (!remoteData || !remoteData.payloadJson) continue;
 
-                        return applyRemoteEnvelopeIfNewer(remoteData, remoteData.msgId || '');
+                        const applied = await applyRemoteEnvelopeIfNewer(remoteData, remoteData.msgId || '');
+                        if (applied) return true;
                     } else if (ep.type === 'ntfy') {
                         const cacheBustUrl = `${ep.pollUrl}&_t=${Date.now()}`;
                         const res = await fetchWithTimeout(cacheBustUrl, { cache: 'no-store' }, 5500);
@@ -1340,10 +1367,12 @@
             if (!remoteData || !remoteData.payloadJson) return true;
             if (remoteData.senderId && remoteData.senderId === DEVICE_INSTANCE_ID) return true;
 
-            const uniqueId = String(eventId || remoteData.msgId || remoteData.updatedAt || '');
-            if (uniqueId && uniqueId === lastAppliedMessageId) return true;
+            const fingerprint = computePayloadFingerprint(remoteData.payloadJson, '');
+            const uniqueId = `${fingerprint}::${String(eventId || remoteData.msgId || remoteData.updatedAt || '')}`;
+            if (fingerprint && fingerprint === lastAppliedFingerprint && uniqueId === lastAppliedFingerprint) return true;
+            if (fingerprint === lastAppliedFingerprint) return true;
 
-            if (uniqueId) lastAppliedMessageId = uniqueId;
+            lastAppliedFingerprint = fingerprint;
             if (remoteData.updatedAt) lastRemoteUpdatedAt = String(remoteData.updatedAt);
 
             isApplyingRemoteUpdate = true;
@@ -1378,6 +1407,12 @@
                         const res = await fetchWithTimeout(ep.url, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
+                            body: directEnvelope
+                        }, 5500);
+                        if (res.ok) anySuccess = true;
+                    } else if (ep.type === 'keyval') {
+                        const res = await fetchWithTimeout(ep.url, {
+                            method: 'POST',
                             body: directEnvelope
                         }, 5500);
                         if (res.ok) anySuccess = true;
@@ -1421,7 +1456,7 @@
 
             if (anySuccess) {
                 connectionHealthy = true;
-                lastAppliedMessageId = msgId;
+                lastAppliedFingerprint = computePayloadFingerprint(payloadJson, '');
                 lastRemoteUpdatedAt = updatedAt;
                 lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 updateSyncIndicator(true, `Live verbonden • ${lastSyncTimestampLabel}`);
@@ -1604,7 +1639,7 @@
         };
 
         window.restartWorkspaceSubscription = function () {
-            lastAppliedMessageId = '';
+            lastAppliedFingerprint = '';
             lastRemoteUpdatedAt = '';
             lastRetainedPayloadJson = null;
             initLocalBroadcastChannel();
