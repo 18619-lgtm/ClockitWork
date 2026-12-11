@@ -129,10 +129,14 @@
                     <span>Inloggen</span>
                 </button>
 
-                <div class="pt-3 border-t border-slate-200">
+                <div class="pt-3 border-t border-slate-200 space-y-2">
                     <button type="button" onclick="openEmployeeLoginModal()" class="w-full py-2.5 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition flex items-center justify-center gap-2">
                         <i data-lucide="key-round" class="w-4 h-4 text-cobalt-400"></i>
                         <span>Log in als medewerker</span>
+                    </button>
+                    <button type="button" onclick="openImportSyncPacketModal()" class="w-full py-2 px-4 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-semibold text-xs transition flex items-center justify-center gap-2">
+                        <i data-lucide="package-open" class="w-4 h-4 text-emerald-700"></i>
+                        <span>WhatsApp Pakket / Rooster-update inladen</span>
                     </button>
                 </div>
             </form>
@@ -253,7 +257,7 @@
                     <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">OWNER</span>
                 </button>
 
-                <!-- Nieuw kopje Instellingen: Uitsluitend zichtbaar voor Owner -->
+                <!-- Kopje Instellingen: Uitsluitend zichtbaar voor Owner -->
                 <button onclick="switchTab('settings')" id="nav-settings" class="hidden nav-btn w-full items-center justify-between px-3 py-2 rounded text-xs font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition border border-slate-800 bg-slate-900/60">
                     <span class="flex items-center gap-2.5">
                         <i data-lucide="settings" class="w-4 h-4 text-cobalt-400"></i>
@@ -282,6 +286,9 @@
                     <input type="file" accept=".json" onchange="importFullJSON(event)" class="hidden">
                 </label>
             </div>
+            <button type="button" onclick="openImportSyncPacketModal()" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-700/40 text-[11px] font-medium text-emerald-300 transition">
+                <i data-lucide="package-open" class="w-3.5 h-3.5"></i> WhatsApp Pakket Inladen
+            </button>
         </div>
     </aside>
 
@@ -297,8 +304,8 @@
 
             <div class="flex items-center gap-4">
                 <div class="text-right">
-                    <div id="global-date" class="text-[11px] text-slate-500 capitalize">Donderdag 10 dec 2026</div>
-                    <div id="global-clock" class="text-xs sm:text-sm font-mono font-semibold text-slate-900 tabular-nums">17:48:00</div>
+                    <div id="global-date" class="text-[11px] text-slate-500 capitalize">Vrijdag 11 dec 2026</div>
+                    <div id="global-clock" class="text-xs sm:text-sm font-mono font-semibold text-slate-900 tabular-nums">09:44:00</div>
                 </div>
             </div>
         </header>
@@ -373,14 +380,14 @@
                             <i data-lucide="hourglass" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Nog te werken vandaag</div>
-                            <span id="home-today-schedule-hours" class="text-[11px] font-mono font-semibold text-cobalt-700">Rooster vandaag: 0,00 u</span>
-                        </div>
-                        <div class="flex items-baseline gap-2.5 mt-0.5">
-                            <span id="home-remaining-today" class="text-lg font-bold font-mono tabular-nums text-slate-900">0,00 u</span>
-                            <span id="home-remaining-today-sub" class="text-xs text-slate-500 truncate">Geen dienst vandaag ingepland</span>
-                        </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Nog te werken vandaag</div>
+                                <span id="home-today-schedule-hours" class="text-[11px] font-mono font-semibold text-cobalt-700">Rooster vandaag: 0,00 u</span>
+                            </div>
+                            <div class="flex items-baseline gap-2.5 mt-0.5">
+                                <span id="home-remaining-today" class="text-lg font-bold font-mono tabular-nums text-slate-900">0,00 u</span>
+                                <span id="home-remaining-today-sub" class="text-xs text-slate-500 truncate">Geen dienst vandaag ingepland</span>
+                            </div>
                         </div>
                     </div>
                     <div id="home-remaining-today-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center">
@@ -546,6 +553,10 @@
                         </button>
 
                         <div id="owner-schedule-controls" class="hidden flex-wrap items-center gap-2">
+                            <button onclick="openWhatsAppPackageModal('ROOSTER')" class="py-1.5 px-3 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5" title="Verstuur roosterupdate, werkplekken en codes via WhatsApp naar iedereen">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Pakket
+                            </button>
+
                             <button onclick="copyPreviousWeekShifts()" class="py-1.5 px-3 rounded bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5" title="Kopieer diensten van vorige week naar deze week">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer vorige week
                             </button>
@@ -905,7 +916,7 @@
                             <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 mb-1">
                                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> EXCLUSIEVE OWNER MODE & INFO BEWERKEN
                             </div>
-                            <h2 class="text-sm font-bold text-slate-900">Info Bewerken, Toegangscode & Afdelingen / Werkplekken</h2>
+                            <h2 class="text-sm font-bold text-slate-900">Info Bewerken, Toegangscode & WhatsApp Pakketjes</h2>
                             <p class="text-xs text-slate-500">Alleen de eigenaar / roostermaker kan dit gedeelte inzien en aanpassen. Alle wijzigingen synchroniseren direct naar elk apparaat.</p>
                         </div>
                         <div class="text-right font-mono text-xs">
@@ -950,10 +961,6 @@
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
                         <!-- Code aanvragen / genereren -->
-                        <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 space-y-3">
-                            <h3 class="font-semibold text-slate-900">1. Toegangscode aanvragen voor Owner Mode</h3>
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
-                        <!-- Code aanvragen / genereren -->
                         <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
                             <div class="space-y-2">
                                 <h3 class="font-semibold text-slate-900">1. Toegangscode aanvragen voor medewerker</h3>
@@ -976,15 +983,28 @@
                             </div>
                         </div>
 
-                        <!-- Persistente rooster- en systeemstatus -->
-                        <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
+                        <!-- WhatsApp Pakketjes Verzenden (Rooster update + Code + Werkplekken naar iedereen) -->
+                        <div class="lg:col-span-6 border border-emerald-200 rounded p-4 bg-emerald-50/50 flex flex-col justify-between space-y-3">
                             <div class="space-y-2">
-                                <h3 class="font-semibold text-slate-900">2. Rechten & Synchronisatie tussen apparaten</h3>
-                                <ul class="space-y-1.5 text-slate-700 leading-relaxed">
-                                    <li>• <strong>Apparaatsynchronisatie:</strong> Diensten, absenties en roosterwijzigingen worden gedeeld met elk apparaat binnen dit werk.</li>
-                                    <li>• <strong>Strikt gescheiden rechten:</strong> Medewerkers kunnen alleen zichzelf in-/uitklokken en hun eigen verlof/absenties indienen.</li>
-                                    <li>• <strong>Afgeschermde werkinfo:</strong> Contracturen, saldi, toegangscodes en <em>Instellingen</em> zijn uitsluitend zichtbaar voor de Owner.</li>
-                                </ul>
+                                <h3 class="font-semibold text-slate-900 flex items-center gap-1.5">
+                                    <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i> 2. WhatsApp Pakketjes Verzenden (Rooster, Code & Werkplekken)
+                                </h3>
+                                <p class="text-slate-600 leading-relaxed">
+                                    Verstuur in één klik een compleet <strong>WhatsApp-pakket</strong> met de roosterupdate, actieve toegangscode(s), werkplekken, afdelingen én een live synchronisatiecode zodat iedereen direct alle wijzigingen binnenkrijgt.
+                                </p>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="openWhatsAppPackageModal('ALL')" class="py-2 px-3.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition flex items-center gap-1.5">
+                                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Verstuur totaalpakket via WhatsApp
+                                    </button>
+                                    <button type="button" onclick="openImportSyncPacketModal()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
+                                        <i data-lucide="package-open" class="w-3.5 h-3.5"></i> Pakket inladen
+                                    </button>
+                                </div>
+                                <div class="text-[11px] text-emerald-800 font-medium">
+                                    Inclusief werk-ID, werkplekken, afdelingen, weekrooster en 1x-toegangscodes.
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1401,7 +1421,6 @@
             copyTextToClipboard(valid.code, `Owner toegangscode ${valid.code} gekopieerd`);
         }
 
-        // Normaliseert lijsten zodat lege waarden en hoofdletter-duplicaten worden voorkomen
         function normalizeStringList(arr, fallbackList) {
             const source = Array.isArray(arr) ? arr : [];
             const cleaned = [];
@@ -2100,7 +2119,6 @@
             }
         }
 
-        // Directe synchronisatie tussen geopende browser-tabbladen en vensters op hetzelfde apparaat
         window.addEventListener('storage', (event) => {
             if (event.key === STORAGE_KEY && event.newValue) {
                 window.applySyncedWorkspacePayload(event.newValue);
@@ -2127,7 +2145,6 @@
             return isOwnerModeActive();
         }
 
-        // Geeft de medewerker-ID van de ingelogde niet-owner terug, of null als Owner is ingelogd
         function getLockedSelfEmployeeId() {
             if (isOwnerModeActive()) return null;
             if (!state.authUser) return null;
@@ -2761,7 +2778,6 @@
             showToast(`Rooster van ${targetLabel} gereset (${toRemove.length} diensten verwijderd). Wijziging blijft behouden.`, 'success');
         }
 
-        // Handige snelacties voor Owner in het werkrooster
         function quickAddShiftTemplate(start, end, breakMinutes, note) {
             if (!canModifySchedule()) {
                 showToast('Alleen de eigenaar kan roosterdiensten inplannen.', 'error');
@@ -2983,7 +2999,6 @@
                 logsFilter.innerHTML = `<option value="ALL">Alle medewerkers</option>` + activeEmps.map(e => `<option value="${e.id}" ${e.id === prevLogsFilter ? 'selected' : ''}>${escapeHTML(e.name)}</option>`).join('');
             }
 
-            // Werkrooster en Agenda tonen de planning voor het hele werk zodat elk apparaat het rooster & absenties ziet
             const prevSchedFilter = schedFilter.value || 'ALL';
             schedFilter.innerHTML = `<option value="ALL">Alle medewerkers (Volledig rooster)</option>` + activeEmps.map(e => `<option value="${e.id}" ${e.id === prevSchedFilter ? 'selected' : ''}>${escapeHTML(e.name)}</option>`).join('');
             if (calFilter) {
@@ -3057,7 +3072,6 @@
                 note: note
             };
 
-            // Direct TvT herberekenen bij inklokken en op de juiste medewerker vastleggen
             syncOvertimeToTvT(false, emp.id, { includeLiveSession: true, liveEmployeeId: emp.id });
             saveState();
             updateTerminalUI();
@@ -3127,7 +3141,6 @@
                 note
             });
 
-            // Werk direct TvT saldo definitief bij op basis van alle geregistreerde uren na uitklokken
             syncOvertimeToTvT(false, emp.id, { includeLiveSession: false });
 
             const defaultLoc = getWorkplaces()[0];
@@ -3205,13 +3218,11 @@
             state.employees.forEach(emp => {
                 if (targetEmployeeId && emp.id !== targetEmployeeId) return;
 
-                // Alle voltooide urenregistraties (inkloken + uitklokken) tellen mee voor TvT
                 const completedLogs = state.timeLogs.filter(
                     l => l.employeeId === emp.id && l.end
                 );
                 const completedHours = completedLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0) / 60;
 
-                // Live lopende dienst telt direct mee zolang er gewerkt wordt (niet tijdens pauze)
                 let liveWorkedHours = 0;
                 if (
                     includeLiveSession &&
@@ -3230,7 +3241,6 @@
                 }
 
                 const totalEarnedFromClocks = Math.max(0, Math.round((completedHours + liveWorkedHours) * 10000) / 10000);
-
                 const approvedTvTUsed = state.leaveRequests
                     .filter(r => r.employeeId === emp.id && r.type === 'Tijd-voor-tijd' && r.status === 'Goedgekeurd')
                     .reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
@@ -3453,56 +3463,6 @@
             showToast('Urenregistratie verwijderd.', 'info');
         }
 
-        function syncOvertimeToTvT(showFeedback = false, targetEmployeeId = null, options = {}) {
-            const includeLiveSession = options.includeLiveSession !== undefined
-                ? Boolean(options.includeLiveSession)
-                : Boolean(state.activeSession && state.activeSession.isRunning);
-            const liveEmployeeId = options.liveEmployeeId || state.activeUserId || (getActiveEmployee() ? getActiveEmployee().id : null);
-
-            state.employees.forEach(emp => {
-                if (targetEmployeeId && emp.id !== targetEmployeeId) return;
-
-                // Alle voltooide urenregistraties (inkloken + uitklokken) tellen mee voor TvT
-                const completedLogs = state.timeLogs.filter(
-                    l => l.employeeId === emp.id && l.end
-                );
-                const completedHours = completedLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0) / 60;
-
-                // Live lopende dienst telt direct mee zolang er gewerkt wordt (niet tijdens pauze)
-                let liveWorkedHours = 0;
-                if (
-                    includeLiveSession &&
-                    liveEmployeeId === emp.id &&
-                    state.activeSession &&
-                    state.activeSession.isRunning &&
-                    state.activeSession.startTimeMs
-                ) {
-                    const nowMs = Date.now();
-                    let pauseMs = state.activeSession.accumulatedPauseMs || 0;
-                    if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
-                        pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
-                    }
-                    const liveNetMs = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs);
-                    liveWorkedHours = liveNetMs / 3600000;
-                }
-
-                const totalEarnedFromClocks = Math.max(0, Math.round((completedHours + liveWorkedHours) * 10000) / 10000);
-
-                const approvedTvTUsed = state.leaveRequests
-                    .filter(r => r.employeeId === emp.id && r.type === 'Tijd-voor-tijd' && r.status === 'Goedgekeurd')
-                    .reduce((sum, r) => sum + (Number(r.hours) || 0), 0);
-
-                const baseline = Number.isFinite(Number(emp.tvtBaseline)) ? Math.max(0, Number(emp.tvtBaseline)) : 0;
-                emp.overtimeHours = Math.max(0, Math.round((baseline + totalEarnedFromClocks - approvedTvTUsed) * 10000) / 10000);
-            });
-
-            if (showFeedback) {
-                saveState();
-                refreshAllViews();
-                showToast('TvT-saldo gesynchroniseerd met in-/uitklokken en live werktijd.', 'success');
-            }
-        }
-
         function navigateScheduleWeek(delta) {
             if (delta === 0) scheduleWeekOffset = 0;
             else scheduleWeekOffset += delta;
@@ -3562,7 +3522,6 @@
             );
         }
 
-        // Snelle modal om vanuit het werkrooster een absentie / verlofmelding toe te voegen die direct op elk apparaat zichtbaar is
         function openAbsenceQuickModal() {
             const ownerActive = isOwnerModeActive();
             const lockedSelfId = getLockedSelfEmployeeId();
@@ -3875,7 +3834,6 @@
             }).join('');
         }
 
-        // Modal voor Dienst Toevoegen / Bewerken (Alleen Owner Mode)
         function openShiftModal(shiftId = null, prefillEmpId = null, prefillDate = null) {
             if (!canModifySchedule()) {
                 showToast('Alleen de eigenaar kan roosterdiensten toevoegen of wijzigen.', 'error');
@@ -4106,6 +4064,257 @@
             saveState();
             renderSchedule();
             showToast(`Weekrooster gepubliceerd (${updated} diensten bevestigd).`, 'success');
+            if (isOwnerModeActive()) {
+                openWhatsAppPackageModal('ROOSTER');
+            }
+        }
+
+        // =====================================================================
+        // WHATSAPP PAKKETJES VERZENDEN & INLADEN (ROOSTER + CODE + WERKPLEKKEN)
+        // =====================================================================
+        function encodeSyncPacket(payloadObj) {
+            const jsonStr = JSON.stringify(payloadObj);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return 'CWPKG-' + btoa(binary);
+        }
+
+        function decodeSyncPacket(rawInput) {
+            const text = String(rawInput || '').trim();
+            const match = text.match(/CWPKG-([A-Za-z0-9+/=]+)/);
+            if (!match) return null;
+            const binary = atob(match[1]);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const jsonStr = new TextDecoder().decode(bytes);
+            return JSON.parse(jsonStr);
+        }
+
+        function buildWhatsAppPackageMessage(targetEmpId = 'ALL', includePacketCode = true) {
+            const info = getCompanyInfo();
+            const depts = getDepartments();
+            const locs = getWorkplaces();
+            const weekDays = getWeekDatesArray(scheduleWeekOffset);
+            const weekNum = getISOWeekNumber(weekDays[0].dateObj);
+            const validOwnerCode = getValidOwnerAccessCode();
+
+            const targetEmp = targetEmpId !== 'ALL' ? state.employees.find(e => e.id === targetEmpId) : null;
+            const relevantEmps = targetEmp
+                ? [targetEmp]
+                : state.employees.filter(e => e.active);
+
+            const weekShifts = state.shifts
+                .filter(s => s.date >= weekDays[0].iso && s.date <= weekDays[6].iso && (targetEmpId === 'ALL' || s.employeeId === targetEmpId))
+                .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+
+            const lines = [];
+            lines.push(`*${info.companyName} — Rooster, Codes & Werkplekken*`);
+            if (targetEmp) {
+                lines.push(`Persoonlijk pakket voor: *${targetEmp.name}* (${targetEmp.code})`);
+            } else {
+                lines.push(`Team-update voor alle medewerkers (${relevantEmps.length})`);
+            }
+            lines.push(`Werk-ID: \`${info.workspaceId}\``);
+            if (info.generalNotice) {
+                lines.push(`Mededeling: _${info.generalNotice}_`);
+            }
+            lines.push('');
+
+            lines.push(`*1. Werkplekken & Afdelingen*`);
+            lines.push(`• Werkplekken: ${locs.join(', ')}`);
+            lines.push(`• Afdelingen: ${depts.join(', ')}`);
+            lines.push('');
+
+            lines.push(`*2. Toegangscodes*`);
+            if (validOwnerCode) {
+                lines.push(`• Algemene toegangscode (30 min geldig): *${validOwnerCode.code}*`);
+            }
+            relevantEmps.forEach(emp => {
+                if (emp.pinCode) {
+                    lines.push(`• ${emp.name} (${emp.code}): PIN actief (1x code: ${emp.oneTimeCode})`);
+                } else {
+                    lines.push(`• ${emp.name} (${emp.code}) — 1x code: *${emp.oneTimeCode}*`);
+                }
+            });
+            lines.push('');
+
+            lines.push(`*3. Roosterupdate Week ${weekNum} (${formatDateNL(weekDays[0].iso)} t/m ${formatDateNL(weekDays[6].iso)})*`);
+            if (weekShifts.length === 0) {
+                lines.push(`• Geen diensten ingepland in week ${weekNum}.`);
+            } else {
+                weekShifts.forEach(sh => {
+                    const emp = getEmployeeById(sh.employeeId);
+                    const dayObj = weekDays.find(d => d.iso === sh.date);
+                    const dayPrefix = dayObj ? `${dayObj.dayShort} ${dayObj.dayLabel}` : formatDateNL(sh.date);
+                    lines.push(`• ${dayPrefix}: *${emp.name}* | ${sh.start}–${sh.end} (${sh.department}${sh.note ? ' • ' + sh.note : ''})`);
+                });
+            }
+
+            if (includePacketCode) {
+                const compactPayload = {
+                    companyInfo: info,
+                    departments: depts,
+                    workplaces: locs,
+                    ownerAccessCode: state.ownerAccessCode || null,
+                    ownerAccessCodeExpiresAt: state.ownerAccessCodeExpiresAt || null,
+                    publishedWeeks: state.publishedWeeks || {},
+                    employees: state.employees || [],
+                    deletedEmployees: state.deletedEmployees || [],
+                    shifts: state.shifts || [],
+                    leaveRequests: state.leaveRequests || [],
+                    appointments: state.appointments || []
+                };
+                const packetCode = encodeSyncPacket(compactPayload);
+                lines.push('');
+                lines.push(`*4. Directe Sync-code (plak in ClockitWork -> Pakket inladen):*`);
+                lines.push(packetCode);
+            }
+
+            return lines.join('\n');
+        }
+
+        function openWhatsAppPackageModal(context = 'ALL') {
+            if (!isOwnerModeActive()) {
+                showToast('Alleen de eigenaar kan WhatsApp-pakketten voor het team genereren.', 'error');
+                return;
+            }
+            const activeEmps = state.employees.filter(e => e.active);
+            const empOptions = activeEmps.map(e =>
+                `<option value="${e.id}">${escapeHTML(e.name)} (${escapeHTML(e.code)} • ${escapeHTML(e.department)})</option>`
+            ).join('');
+
+            const html = `
+                <div class="px-5 py-3.5 border-b border-emerald-200 flex items-center justify-between bg-emerald-950 text-white">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
+                        <h3 class="text-sm font-semibold">WhatsApp Pakketjes Verzenden (Rooster, Code & Werkplekken)</h3>
+                    </div>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="p-5 space-y-4 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-semibold text-slate-800 mb-1">Ontvanger(s)</label>
+                            <select id="wa-target-emp" onchange="refreshWhatsAppPreview()" class="w-full border border-slate-300 rounded px-3 py-2 font-medium text-slate-900">
+                                <option value="ALL">Iedereen (Volledig team + alle codes & werkplekken)</option>
+                                ${empOptions}
+                            </select>
+                        </div>
+                        <div class="flex flex-col justify-end gap-2">
+                            <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer select-none">
+                                <input type="checkbox" id="wa-include-sync" checked onchange="refreshWhatsAppPreview()" class="rounded border-slate-300 text-emerald-600">
+                                <span>Inclusief directe sync-code (CWPKG-...)</span>
+                            </label>
+                            <button type="button" onclick="generateCodeAndRefreshWhatsApp()" class="py-1.5 px-3 rounded border border-cobalt-300 bg-cobalt-50 hover:bg-cobalt-100 text-cobalt-800 font-semibold text-[11px] flex items-center justify-center gap-1.5">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe 30m-code toevoegen aan pakket
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="font-semibold text-slate-800">Kant-en-klaar WhatsApp-pakket bericht</label>
+                            <span id="wa-char-count" class="text-[11px] font-mono text-slate-500">0 tekens</span>
+                        </div>
+                        <textarea id="wa-message-preview" rows="12" class="w-full border border-slate-300 rounded p-3 font-mono text-[11px] bg-slate-50 text-slate-900 leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="copyWhatsAppPackageText()" class="px-3.5 py-2 rounded border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer pakketbericht
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Sluiten</button>
+                            <button type="button" onclick="launchWhatsAppShare()" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i> Open WhatsApp & Verstuur
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal(html);
+            refreshWhatsAppPreview();
+        }
+
+        function generateCodeAndRefreshWhatsApp() {
+            requestNewOwnerAccessCode();
+            refreshWhatsAppPreview();
+        }
+
+        function refreshWhatsAppPreview() {
+            const targetEl = document.getElementById('wa-target-emp');
+            const includeSyncEl = document.getElementById('wa-include-sync');
+            const previewEl = document.getElementById('wa-message-preview');
+            const countEl = document.getElementById('wa-char-count');
+            if (!targetEl || !previewEl) return;
+
+            const msg = buildWhatsAppPackageMessage(targetEl.value, includeSyncEl ? includeSyncEl.checked : true);
+            previewEl.value = msg;
+            if (countEl) countEl.textContent = `${msg.length} tekens`;
+        }
+
+        function copyWhatsAppPackageText() {
+            const previewEl = document.getElementById('wa-message-preview');
+            if (!previewEl) return;
+            copyTextToClipboard(previewEl.value, 'WhatsApp-pakket gekopieerd naar klembord');
+        }
+
+        function launchWhatsAppShare() {
+            const previewEl = document.getElementById('wa-message-preview');
+            if (!previewEl) return;
+            const message = previewEl.value;
+            copyTextToClipboard(message, 'Pakket gekopieerd — WhatsApp wordt geopend...');
+            const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function openImportSyncPacketModal() {
+            const html = `
+                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-950 text-white">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="package-open" class="w-4 h-4 text-emerald-400"></i>
+                        <h3 class="text-sm font-semibold">WhatsApp Pakket / Rooster-update Inladen</h3>
+                    </div>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="handleImportSyncPacket(event)" class="p-5 space-y-3.5 text-xs">
+                    <p class="text-slate-600 leading-relaxed">
+                        Heb je via WhatsApp een roosterupdate, code of werkplekken-pakket ontvangen? Plak hieronder het volledige WhatsApp-bericht of de <strong>CWPKG-...</strong> code om alles direct bij te werken.
+                    </p>
+                    <div>
+                        <label class="block font-semibold text-slate-800 mb-1">WhatsApp-bericht of CWPKG-code plakken</label>
+                        <textarea id="import-packet-textarea" rows="6" required placeholder="Plak hier het ontvangen WhatsApp-bericht of de CWPKG-... code..." class="w-full border border-slate-300 rounded p-3 font-mono text-[11px] bg-slate-50 text-slate-900"></textarea>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Annuleren</button>
+                        <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Pakket inladen & toepassen</button>
+                    </div>
+                </form>
+            `;
+            openModal(html);
+        }
+
+        function handleImportSyncPacket(e) {
+            e.preventDefault();
+            const raw = document.getElementById('import-packet-textarea')?.value || '';
+            try {
+                const decoded = decodeSyncPacket(raw);
+                if (!decoded || typeof decoded !== 'object') {
+                    showToast('Geen geldige CWPKG-pakketcode gevonden in de geplakte tekst.', 'error');
+                    return;
+                }
+                window.applySyncedWorkspacePayload(decoded);
+                saveState();
+                closeModal();
+                showToast('WhatsApp-pakket ingeladen! Rooster, codes en werkplekken zijn bijgewerkt.', 'success');
+            } catch (err) {
+                showToast('Kon het pakket niet verwerken. Controleer of de volledige code is gekopieerd.', 'error');
+            }
         }
 
         // =====================================================================
@@ -4246,7 +4455,7 @@
                                 </span>
                                 <div class="flex items-center gap-1">
                                     ${hoursBadge}
-                                    <span class="opacity-0 group-hover:opacity-100 text-[10px] font-semibold text-cobalt-600 transition">+</span>
+                                    <span class="opacity-0 group-hover:opacity-100 text-[10px] font-bold text-cobalt-600 px-1 rounded bg-cobalt-50 border border-cobalt-200 transition">+</span>
                                 </div>
                             </div>
                             <div class="space-y-1">
@@ -4261,238 +4470,164 @@
             gridBody.innerHTML = cellsHtml;
         }
 
-        // =====================================================================
-        // DAGOVERZICHT & ACTIES MODAL (VRIJ VRAGEN / AFSPRAAK / IN- & UITKLOKKEN)
-        // =====================================================================
-        function openDayDrawer(dateIso, initialActionTab = 'overview') {
+        function openDayDrawer(dateIso, initialTab = 'overview') {
             selectedCalendarDate = dateIso;
+            const fullTitle = formatFullDateNL(dateIso);
             const activeEmps = state.employees.filter(e => e.active);
-            const curEmp = getActiveEmployee();
             const ownerActive = isOwnerModeActive();
             const lockedSelfId = getLockedSelfEmployeeId();
-            const canEditSched = canModifySchedule();
+            const allowedEmps = ownerActive ? activeEmps : activeEmps.filter(e => e.id === lockedSelfId);
 
             const dayShifts = state.shifts.filter(s => s.date === dateIso).sort((a, b) => a.start.localeCompare(b.start));
             const dayAppts = (state.appointments || []).filter(a => a.date === dateIso).sort((a, b) => a.start.localeCompare(b.start));
-            const dayLeaves = state.leaveRequests.filter(l => l.status !== 'Afgewezen' && dateIso >= l.startDate && dateIso <= l.endDate);
-            const dayLogs = state.timeLogs.filter(t => t.date === dateIso && (ownerActive || t.employeeId === lockedSelfId)).sort((a, b) => a.start.localeCompare(b.start));
+            const dayLeaves = state.leaveRequests.filter(l => dateIso >= l.startDate && dateIso <= l.endDate);
+            const dayLogs = state.timeLogs.filter(t => t.date === dateIso).sort((a, b) => a.start.localeCompare(b.start));
 
-            const allowedActionEmps = ownerActive ? activeEmps : activeEmps.filter(e => e.id === lockedSelfId);
-            const empOptions = allowedActionEmps.length > 0
-                ? allowedActionEmps.map(e => `<option value="${e.id}" ${(curEmp && e.id === curEmp.id) ? 'selected' : ''}>${escapeHTML(e.name)} (${escapeHTML(e.department)})</option>`).join('')
-                : `<option value="">Geen eigen medewerkerprofiel</option>`;
+            const empOptions = allowedEmps.map(e =>
+                `<option value="${e.id}" ${(ownerActive ? state.activeUserId : lockedSelfId) === e.id ? 'selected' : ''}>${escapeHTML(e.name)} (${escapeHTML(e.department)})</option>`
+            ).join('');
+
+            const empOptionsWithAll = ownerActive
+                ? `<option value="">Algemeen / Hele organisatie</option>` + empOptions
+                : empOptions;
+
+            const curEmp = getActiveEmployee();
             const depts = getDepartments();
             const locs = getWorkplaces();
+            const canEditShift = canModifySchedule();
+            const showTabButtons = allowedEmps.length > 0 || ownerActive;
 
             const html = `
-                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-950 text-white">
+                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
                     <div>
-                        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Dagoverzicht & Directe Acties</div>
-                        <h3 class="text-sm sm:text-base font-semibold capitalize">${formatFullDateNL(dateIso)}</h3>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Dagagenda & Acties</span>
+                        <h3 class="text-sm font-semibold capitalize">${fullTitle}</h3>
                     </div>
-                    <button onclick="closeModal()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
 
-                <div class="px-5 pt-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1.5">
-                    <button type="button" onclick="switchDayModalTab('overview')" id="daytab-overview" class="day-modal-tab px-3 py-2 text-xs font-semibold border-b-2 border-cobalt-600 text-cobalt-700 bg-white rounded-t">
-                        Dagagenda (${dayShifts.length + dayAppts.length + dayLeaves.length + dayLogs.length})
+                <div class="px-5 pt-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1.5 text-xs">
+                    <button type="button" onclick="switchDayDrawerTab('overview')" id="dd-tab-overview" class="dd-tab-btn px-3 py-1.5 rounded-t font-semibold border border-b-0 border-slate-200 bg-white text-slate-900">
+                        Dagoverzicht (${dayShifts.length + dayAppts.length + dayLeaves.length + dayLogs.length})
                     </button>
-                    <button type="button" onclick="switchDayModalTab('leave')" id="daytab-leave" class="day-modal-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900">
-                        + Vrij vragen
-                    </button>
-                    <button type="button" onclick="switchDayModalTab('appointment')" id="daytab-appointment" class="day-modal-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900">
-                        + Afspraak toevoegen
-                    </button>
-                    <button type="button" onclick="switchDayModalTab('clock')" id="daytab-clock" class="day-modal-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900">
-                        + In-/Uitklokken op dag
-                    </button>
-                    ${canEditSched ? `
-                        <button type="button" onclick="switchDayModalTab('shift')" id="daytab-shift" class="day-modal-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900">
-                            + Dienst inplannen
+                    ${showTabButtons ? `
+                        <button type="button" onclick="switchDayDrawerTab('appointment')" id="dd-tab-appointment" class="dd-tab-btn px-3 py-1.5 rounded-t font-medium text-slate-600 hover:text-slate-900">
+                            + Afspraak
+                        </button>
+                        <button type="button" onclick="switchDayDrawerTab('leave')" id="dd-tab-leave" class="dd-tab-btn px-3 py-1.5 rounded-t font-medium text-slate-600 hover:text-slate-900">
+                            + Vrij vragen / Absentie
+                        </button>
+                        <button type="button" onclick="switchDayDrawerTab('clock')" id="dd-tab-clock" class="dd-tab-btn px-3 py-1.5 rounded-t font-medium text-slate-600 hover:text-slate-900">
+                            + In- / Uitklokken
+                        </button>
+                    ` : ''}
+                    ${canEditShift ? `
+                        <button type="button" onclick="switchDayDrawerTab('shift')" id="dd-tab-shift" class="dd-tab-btn px-3 py-1.5 rounded-t font-medium text-slate-600 hover:text-slate-900">
+                            + Roosterdienst
                         </button>
                     ` : ''}
                 </div>
 
                 <div class="p-5 max-h-[75vh] overflow-y-auto text-xs">
-                    <!-- TAB 1: DAGAGENDA OVERZICHT -->
-                    <div id="daypanel-overview" class="day-modal-panel space-y-4">
+                    <!-- TAB 1: OVERZICHT VAN DE DAG -->
+                    <div id="dd-panel-overview" class="dd-panel space-y-4">
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">Afspraken & Vergaderingen (${dayAppts.length})</h4>
-                                <button onclick="switchDayModalTab('appointment')" class="text-[11px] font-semibold text-cobalt-600 hover:underline">+ Nieuwe afspraak</button>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">Afspraken & Vergaderingen (${dayAppts.length})</span>
+                                ${showTabButtons ? `<button onclick="switchDayDrawerTab('appointment')" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Afspraak toevoegen</button>` : ''}
                             </div>
-                            ${dayAppts.length === 0 ? `<div class="p-2.5 rounded border border-slate-200 bg-slate-50 text-slate-500">Geen afspraken gepland op deze dag.</div>` : `
-                                <div class="space-y-1.5">
-                                    ${dayAppts.map(ap => {
-                                        const emp = getEmployeeById(ap.employeeId);
-                                        return `
-                                            <div class="p-2.5 rounded border border-indigo-200 border-l-[3px] border-l-indigo-600 bg-indigo-50/40 flex items-center justify-between gap-2">
-                                                <div>
-                                                    <div class="font-semibold text-slate-900"><span class="font-mono">${ap.start} – ${ap.end}</span> • ${escapeHTML(ap.title)}</div>
-                                                    <div class="text-[11px] text-slate-600">${escapeHTML(emp.name)} • ${escapeHTML(ap.type)}${ap.location ? ' • ' + escapeHTML(ap.location) : ''}${ap.note ? ' — ' + escapeHTML(ap.note) : ''}</div>
-                                                </div>
-                                                <button onclick="deleteAppointment('${ap.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Afspraak verwijderen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            `}
+                            ${dayAppts.length === 0 ? `<div class="p-2.5 rounded border border-dashed border-slate-200 text-slate-400">Geen afspraken op deze dag.</div>` : dayAppts.map(ap => {
+                                const emp = ap.employeeId ? getEmployeeById(ap.employeeId) : { name: 'Algemeen' };
+                                const canDeleteAppt = ownerActive || (ap.employeeId && ap.employeeId === lockedSelfId);
+                                return `
+                                    <div class="p-2.5 rounded border border-slate-200 border-l-[3px] border-l-indigo-600 bg-indigo-50/30 flex items-center justify-between gap-2 mb-1.5">
+                                        <div>
+                                            <div class="font-semibold text-slate-900"><span class="font-mono text-indigo-700">${ap.start} – ${ap.end}</span> • ${escapeHTML(ap.title)}</div>
+                                            <div class="text-[11px] text-slate-500">${escapeHTML(ap.type)} • ${escapeHTML(emp.name)}${ap.location ? ' • ' + escapeHTML(ap.location) : ''}${ap.note ? ' — ' + escapeHTML(ap.note) : ''}</div>
+                                        </div>
+                                        ${canDeleteAppt ? `<button onclick="deleteAppointment('${ap.id}', '${dateIso}')" class="text-slate-400 hover:text-rose-600 p-1" title="Afspraak verwijderen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">In- & Uitklokregistraties (${dayLogs.length})</h4>
-                                <button onclick="switchDayModalTab('clock')" class="text-[11px] font-semibold text-cobalt-600 hover:underline">+ In-/Uitkloktijd registreren</button>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">Roosterdiensten (${dayShifts.length})</span>
+                                ${canEditShift ? `<button onclick="switchDayDrawerTab('shift')" class="text-[11px] font-semibold text-cobalt-600 hover:underline">+ Dienst inplannen</button>` : ''}
                             </div>
-                            ${dayLogs.length === 0 ? `<div class="p-2.5 rounded border border-slate-200 bg-slate-50 text-slate-500">Geen klokregistraties op deze dag.</div>` : `
-                                <div class="space-y-1.5">
-                                    ${dayLogs.map(lg => {
-                                        const emp = getEmployeeById(lg.employeeId);
-                                        const isOpen = !lg.end;
-                                        return `
-                                            <div class="p-2.5 rounded border ${isOpen ? 'border-amber-300 bg-amber-50/50' : 'border-emerald-200 bg-emerald-50/40'} border-l-[3px] ${isOpen ? 'border-l-amber-500' : 'border-l-emerald-600'} flex items-center justify-between gap-2">
-                                                <div>
-                                                    <div class="font-semibold text-slate-900">
-                                                        ${escapeHTML(emp.name)} • <span class="font-mono">${lg.start} – ${isOpen ? 'Nog uitgeklokt te zetten' : lg.end}</span>
-                                                        ${!isOpen ? `<span class="font-mono text-emerald-700 ml-1">(${formatDurationShort(lg.netMinutes)})</span>` : ''}
-                                                    </div>
-                                                    <div class="text-[11px] text-slate-600">${escapeHTML(lg.department)} • ${escapeHTML(normalizeWorkplaceLabel(lg.location))} • Pauze: ${lg.breakMinutes}m${lg.note ? ' — ' + escapeHTML(lg.note) : ''}</div>
-                                                </div>
-                                                <div class="flex items-center gap-1">
-                                                    ${isOpen ? `<button onclick="quickClockOutEntry('${lg.id}')" class="px-2 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800">Nu uitklokken</button>` : ''}
-                                                    <button onclick="openTimeLogModal('${lg.id}')" class="p-1 text-slate-500 hover:text-cobalt-600" title="Tijden aanpassen"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                                                    <button onclick="deleteTimeLog('${lg.id}'); openDayDrawer('${dateIso}');" class="p-1 text-slate-400 hover:text-rose-600" title="Verwijderen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                                                </div>
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            `}
+                            ${dayShifts.length === 0 ? `<div class="p-2.5 rounded border border-dashed border-slate-200 text-slate-400">Geen roosterdiensten gepland op deze dag.</div>` : dayShifts.map(sh => {
+                                const emp = getEmployeeById(sh.employeeId);
+                                const net = calcNetMinutes(sh.start, sh.end, sh.breakMinutes);
+                                return `
+                                    <div class="p-2.5 rounded border border-slate-200 border-l-[3px] border-l-cobalt-600 bg-cobalt-50/30 flex items-center justify-between gap-2 mb-1.5">
+                                        <div>
+                                            <div class="font-semibold text-slate-900"><span class="font-mono">${sh.start} – ${sh.end}</span> • ${escapeHTML(emp.name)} <span class="text-slate-500 font-normal">(${formatHoursDecimal(net)})</span></div>
+                                            <div class="text-[11px] text-slate-500">${escapeHTML(sh.department)} • Status: ${escapeHTML(sh.status)}${sh.note ? ' • ' + escapeHTML(sh.note) : ''}</div>
+                                        </div>
+                                        ${canEditShift ? `<button onclick="openShiftModal('${sh.id}')" class="text-slate-400 hover:text-cobalt-600 p-1" title="Dienst bewerken"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">Verlof & Vrije Uren (${dayLeaves.length})</h4>
-                                <button onclick="switchDayModalTab('leave')" class="text-[11px] font-semibold text-cobalt-600 hover:underline">+ Vrij aanvragen</button>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">Vrije Uren & Verlof (${dayLeaves.length})</span>
+                                ${showTabButtons ? `<button onclick="switchDayDrawerTab('leave')" class="text-[11px] font-semibold text-amber-700 hover:underline">+ Vrij vragen op deze dag</button>` : ''}
                             </div>
-                            ${dayLeaves.length === 0 ? `<div class="p-2.5 rounded border border-slate-200 bg-slate-50 text-slate-500">Geen verlofaanvragen op deze dag.</div>` : `
-                                <div class="space-y-1.5">
-                                    ${dayLeaves.map(lv => {
-                                        const emp = getEmployeeById(lv.employeeId);
-                                        return `
-                                            <div class="p-2.5 rounded border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/40 flex items-center justify-between gap-2">
-                                                <div>
-                                                    <div class="font-semibold text-slate-900">${escapeHTML(emp.name)} • ${escapeHTML(lv.type)} (<span class="font-mono">${lv.hours}u</span>)</div>
-                                                    <div class="text-[11px] text-slate-600">Status: <strong>${lv.status}</strong>${lv.reason ? ' — ' + escapeHTML(lv.reason) : ''}</div>
-                                                </div>
-                                                ${(lv.status === 'In behandeling' && ownerActive) ? `
-                                                    <div class="flex gap-1">
-                                                        <button onclick="decideLeaveRequest('${lv.id}', 'Goedgekeurd'); openDayDrawer('${dateIso}');" class="px-2 py-1 rounded bg-emerald-700 text-white text-[11px] font-semibold">Goedkeuren</button>
-                                                        <button onclick="decideLeaveRequest('${lv.id}', 'Afgewezen'); openDayDrawer('${dateIso}');" class="px-2 py-1 rounded bg-white border border-rose-200 text-rose-700 text-[11px] font-semibold">Afwijzen</button>
-                                                    </div>
-                                                ` : ''}
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            `}
+                            ${dayLeaves.length === 0 ? `<div class="p-2.5 rounded border border-dashed border-slate-200 text-slate-400">Niemand vrij of afwezig op deze dag.</div>` : dayLeaves.map(lv => {
+                                const emp = getEmployeeById(lv.employeeId);
+                                return `
+                                    <div class="p-2.5 rounded border border-amber-200 border-l-[3px] border-l-amber-500 bg-amber-50/50 flex items-center justify-between gap-2 mb-1.5">
+                                        <div>
+                                            <div class="font-semibold text-amber-950">${escapeHTML(emp.name)} — ${escapeHTML(lv.type)} (${lv.hours}u)</div>
+                                            <div class="text-[11px] text-amber-800">Status: ${escapeHTML(lv.status)}${lv.reason ? ' • ' + escapeHTML(lv.reason) : ''}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">Ingeplande Roosterdiensten (${dayShifts.length})</h4>
-                                ${canEditSched ? `<button onclick="switchDayModalTab('shift')" class="text-[11px] font-semibold text-cobalt-600 hover:underline">+ Dienst toevoegen</button>` : ''}
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">In- & Uitkloktijden (${dayLogs.length})</span>
+                                ${showTabButtons ? `<button onclick="switchDayDrawerTab('clock')" class="text-[11px] font-semibold text-emerald-700 hover:underline">+ Kloktijd registreren</button>` : ''}
                             </div>
-                            ${dayShifts.length === 0 ? `<div class="p-2.5 rounded border border-slate-200 bg-slate-50 text-slate-500">Geen roosterdiensten ingepland op deze dag.</div>` : `
-                                <div class="space-y-1.5">
-                                    ${dayShifts.map(sh => {
-                                        const emp = getEmployeeById(sh.employeeId);
-                                        const mins = calcNetMinutes(sh.start, sh.end, sh.breakMinutes);
-                                        return `
-                                            <div class="p-2.5 rounded border border-slate-200 border-l-[3px] ${sh.status === 'Concept' ? 'border-l-slate-400' : 'border-l-cobalt-600'} bg-white flex items-center justify-between gap-2">
-                                                <div>
-                                                    <div class="font-semibold text-slate-900">${escapeHTML(emp.name)} • <span class="font-mono">${sh.start} – ${sh.end}</span> (${formatHoursDecimal(mins)})</div>
-                                                    <div class="text-[11px] text-slate-600">${escapeHTML(sh.department)} • ${sh.status}${sh.note ? ' — ' + escapeHTML(sh.note) : ''}</div>
-                                                </div>
-                                                ${canEditSched ? `
-                                                    <div class="flex items-center gap-1">
-                                                        <button onclick="openShiftModal('${sh.id}')" class="p-1 text-slate-500 hover:text-cobalt-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                                                        <button onclick="deleteShift('${sh.id}'); openDayDrawer('${dateIso}');" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                                                    </div>
-                                                ` : ''}
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            `}
+                            ${dayLogs.length === 0 ? `<div class="p-2.5 rounded border border-dashed border-slate-200 text-slate-400">Nog geen klokregistraties op deze dag.</div>` : dayLogs.map(lg => {
+                                const emp = getEmployeeById(lg.employeeId);
+                                const canEditLog = ownerActive || lg.employeeId === lockedSelfId;
+                                return `
+                                    <div class="p-2.5 rounded border border-emerald-200 border-l-[3px] border-l-emerald-600 bg-emerald-50/40 flex items-center justify-between gap-2 mb-1.5">
+                                        <div>
+                                            <div class="font-semibold text-slate-900"><span class="font-mono">${lg.start} – ${lg.end || 'Openstaand'}</span> • ${escapeHTML(emp.name)}</div>
+                                            <div class="text-[11px] text-slate-600">${lg.end ? formatDurationShort(lg.netMinutes) + ' netto • ' : ''}${escapeHTML(lg.department)} (${escapeHTML(normalizeWorkplaceLabel(lg.location))})</div>
+                                        </div>
+                                        ${canEditLog ? `<button onclick="openTimeLogModal('${lg.id}')" class="text-slate-400 hover:text-cobalt-600 p-1" title="Kloktijd bewerken / uitklokken"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     </div>
 
-                    <!-- TAB 2: VRIJ / VERLOF AANVRAGEN OP DEZE DAG -->
-                    <form id="daypanel-leave" onsubmit="submitDayLeaveForm(event, '${dateIso}')" class="day-modal-panel hidden space-y-3.5">
-                        <div class="p-2.5 rounded bg-slate-50 border border-slate-200 text-slate-700">
-                            Vraag direct vrije uren of verlof aan voor <strong>${formatFullDateNL(dateIso)}</strong> (of een langere periode vanaf deze datum).
+                    <!-- TAB 2: AFSPRAAK TOEVOEGEN -->
+                    <form id="dd-panel-appointment" onsubmit="saveCalendarAppointment(event, '${dateIso}')" class="dd-panel hidden space-y-3">
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Onderwerp / Titel afspraak</label>
+                            <input type="text" id="cal-ap-title" required placeholder="Bijv. Voortgangsgesprek, Klantbezoek of Teamoverleg..." class="w-full border border-slate-300 rounded px-2.5 py-2">
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block font-medium text-slate-700 mb-1">Medewerker</label>
-                                <select id="day-lv-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">${empOptions}</select>
+                                <label class="block font-medium text-slate-700 mb-1">Betrokken medewerker</label>
+                                <select id="cal-ap-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">${empOptionsWithAll}</select>
                             </div>
                             <div>
-                                <label class="block font-medium text-slate-700 mb-1">Type verlof</label>
-                                <select id="day-lv-type" class="w-full border border-slate-300 rounded px-2.5 py-2">
-                                    <option value="Vakantie / Vrije uren">Vakantie / Vrije uren</option>
-                                    <option value="Tijd-voor-tijd">Tijd-voor-tijd (Overuren)</option>
-                                    <option value="Bijzonder verlof">Bijzonder verlof</option>
-                                    <option value="Ziekteverzuim">Ziekteverzuim</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-3 gap-3">
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Startdatum</label>
-                                <input type="date" id="day-lv-start" value="${dateIso}" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
-                            </div>
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Einddatum</label>
-                                <input type="date" id="day-lv-end" value="${dateIso}" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
-                            </div>
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Aantal uren</label>
-                                <input type="number" step="0.5" min="0.5" id="day-lv-hours" value="8" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono font-bold">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block font-medium text-slate-700 mb-1">Toelichting</label>
-                            <input type="text" id="day-lv-reason" placeholder="Bijv. Dag vrij, doktersbezoek of vakantie..." class="w-full border border-slate-300 rounded px-2.5 py-2">
-                        </div>
-                        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
-                            <button type="button" onclick="switchDayModalTab('overview')" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Terug</button>
-                            <button type="submit" class="px-4 py-2 rounded bg-cobalt-600 text-white font-semibold hover:bg-cobalt-700">Verlofaanvraag indienen</button>
-                        </div>
-                    </form>
-
-                    <!-- TAB 3: AFSPRAAK TOEVOEGEN OP DEZE DAG -->
-                    <form id="daypanel-appointment" onsubmit="submitDayAppointmentForm(event, '${dateIso}')" class="day-modal-panel hidden space-y-3.5">
-                        <div>
-                            <label class="block font-medium text-slate-700 mb-1">Onderwerp / Titel van afspraak</label>
-                            <input type="text" id="day-ap-title" required placeholder="Bijv. Voortgangsgesprek, Klantoverleg of Teammeeting" class="w-full border border-slate-300 rounded px-2.5 py-2">
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Medewerker</label>
-                                <select id="day-ap-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">
-                                    <option value="">Algemeen / Organisatie</option>
-                                    ${empOptions}
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Type afspraak</label>
-                                <select id="day-ap-type" class="w-full border border-slate-300 rounded px-2.5 py-2">
+                                <label class="block font-medium text-slate-700 mb-1">Categorie</label>
+                                <select id="cal-ap-type" class="w-full border border-slate-300 rounded px-2.5 py-2">
                                     <option value="Vergadering">Vergadering</option>
                                     <option value="Klantafspraak">Klantafspraak</option>
-                                    <option value="Training / Cursus">Training / Cursus</option>
-                                    <option value="Beoordelingsgesprek">Beoordelingsgesprek</option>
+                                    <option value="1-op-1 Gesprek">1-op-1 Gesprek</option>
+                                    <option value="Training">Training / Opleiding</option>
                                     <option value="Overig">Overig</option>
                                 </select>
                             </div>
@@ -4500,86 +4635,120 @@
                         <div class="grid grid-cols-3 gap-3">
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Starttijd</label>
-                                <input type="time" id="day-ap-start" value="10:00" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <input type="time" id="cal-ap-start" value="10:00" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Eindtijd</label>
-                                <input type="time" id="day-ap-end" value="11:00" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <input type="time" id="cal-ap-end" value="11:00" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Locatie / Ruimte</label>
-                                <input type="text" id="day-ap-loc" value="${escapeAttr(locs[0])}" placeholder="Zaal / Teams" class="w-full border border-slate-300 rounded px-2.5 py-2">
+                                <input type="text" id="cal-ap-loc" placeholder="Kantoor / Teams" class="w-full border border-slate-300 rounded px-2.5 py-2">
                             </div>
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 mb-1">Notitie / Agenda</label>
-                            <input type="text" id="day-ap-note" placeholder="Optionele aanvullende informatie..." class="w-full border border-slate-300 rounded px-2.5 py-2">
+                            <label class="block font-medium text-slate-700 mb-1">Notitie</label>
+                            <input type="text" id="cal-ap-note" placeholder="Optionele agenda of toelichting..." class="w-full border border-slate-300 rounded px-2.5 py-2">
                         </div>
-                        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
-                            <button type="button" onclick="switchDayModalTab('overview')" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Terug</button>
-                            <button type="submit" class="px-4 py-2 rounded bg-cobalt-600 text-white font-semibold hover:bg-cobalt-700">Afspraak opslaan</button>
+                        <div class="pt-2 flex justify-end gap-2">
+                            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Sluiten</button>
+                            <button type="submit" class="px-4 py-2 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Afspraak opslaan</button>
                         </div>
                     </form>
 
-                    <!-- TAB 4: IN- & UITKLOKKEN OP DEZE DAG -->
-                    <form id="daypanel-clock" onsubmit="submitDayClockForm(event, '${dateIso}')" class="day-modal-panel hidden space-y-3.5">
-                        <div class="p-2.5 rounded bg-slate-50 border border-slate-200 text-slate-700">
-                            Registreer hier de in- en uitkloktijd voor <strong>${formatFullDateNL(dateIso)}</strong>. Laat uitkloktijd leeg als de dienst nog loopt.
-                        </div>
+                    <!-- TAB 3: VRIJ VRAGEN / ABSENTIE OP DEZE DAG -->
+                    <form id="dd-panel-leave" onsubmit="saveCalendarLeaveRequest(event, '${dateIso}')" class="dd-panel hidden space-y-3">
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Medewerker</label>
-                                <select id="day-cl-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">${empOptions}</select>
+                                <select id="cal-lv-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">${empOptions}</select>
                             </div>
                             <div>
-                                <label class="block font-medium text-slate-700 mb-1">Afdeling</label>
-                                <select id="day-cl-dept" class="w-full border border-slate-300 rounded px-2.5 py-2">
-                                    ${buildSelectOptions(depts, curEmp ? curEmp.department : depts[0])}
+                                <label class="block font-medium text-slate-700 mb-1">Type verlof / absentie</label>
+                                <select id="cal-lv-type" class="w-full border border-slate-300 rounded px-2.5 py-2">
+                                    <option value="Vakantie / Vrije uren">Vakantie / Vrije uren</option>
+                                    <option value="Tijd-voor-tijd">Tijd-voor-tijd (Opname overuren)</option>
+                                    <option value="Bijzonder verlof">Bijzonder verlof (Arts / Calamiteit)</option>
+                                    <option value="Ziekteverzuim">Ziekteverzuim melding</option>
                                 </select>
                             </div>
                         </div>
                         <div class="grid grid-cols-3 gap-3">
                             <div>
-                                <label class="block font-medium text-slate-700 mb-1">Inkloktijd (Start)</label>
-                                <input type="time" id="day-cl-start" value="08:30" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <label class="block font-medium text-slate-700 mb-1">Startdatum</label>
+                                <input type="date" id="cal-lv-start" value="${dateIso}" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                             </div>
                             <div>
-                                <label class="block font-medium text-slate-700 mb-1">Uitkloktijd (Eind)</label>
-                                <input type="time" id="day-cl-end" value="17:00" class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <label class="block font-medium text-slate-700 mb-1">Einddatum</label>
+                                <input type="date" id="cal-lv-end" value="${dateIso}" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                             </div>
                             <div>
-                                <label class="block font-medium text-slate-700 mb-1">Pauze (min)</label>
-                                <input type="number" id="day-cl-break" value="30" min="0" max="240" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <label class="block font-medium text-slate-700 mb-1">Aantal uren</label>
+                                <input type="number" id="cal-lv-hours" step="0.5" min="0.5" value="8" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono font-bold">
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Werkplek / Werklocatie</label>
-                                <select id="day-cl-loc" class="w-full border border-slate-300 rounded px-2.5 py-2">
-                                    ${buildSelectOptions(locs, locs[0])}
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Opmerking</label>
-                                <input type="text" id="day-cl-note" placeholder="Bijv. Uitklokregistratie via agenda" class="w-full border border-slate-300 rounded px-2.5 py-2">
-                            </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Toelichting</label>
+                            <input type="text" id="cal-lv-reason" placeholder="Bijv. Dagje vrij, tandartsbezoek of vakantie..." class="w-full border border-slate-300 rounded px-2.5 py-2">
                         </div>
-                        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
-                            <button type="button" onclick="switchDayModalTab('overview')" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Terug</button>
-                            <button type="submit" class="px-4 py-2 rounded bg-emerald-700 text-white font-semibold hover:bg-emerald-800">Klokregistratie opslaan</button>
+                        <div class="pt-2 flex justify-end gap-2">
+                            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Sluiten</button>
+                            <button type="submit" class="px-4 py-2 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold">Vrij vragen indienen</button>
                         </div>
                     </form>
 
-                    <!-- TAB 5: DIENST INPLANNEN OP DEZE DAG (ALLEEN OWNER MODE) -->
-                    <form id="daypanel-shift" onsubmit="submitDayShiftForm(event, '${dateIso}')" class="day-modal-panel hidden space-y-3.5">
+                    <!-- TAB 4: IN- & UITKLOKKEN OP DEZE DAG -->
+                    <form id="dd-panel-clock" onsubmit="saveCalendarClockEntry(event, '${dateIso}')" class="dd-panel hidden space-y-3">
+                        <div class="p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]">
+                            Registreer hier direct een inkloktijd (en optioneel uitkloktijd) voor <strong>${formatDateNL(dateIso)}</strong>. Laat uitkloktijd leeg om alleen in te klokken.
+                        </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Medewerker</label>
-                                <select id="day-sh-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">${empOptions}</select>
+                                <select id="cal-ck-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">${empOptions}</select>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Werkplek</label>
+                                <select id="cal-ck-loc" class="w-full border border-slate-300 rounded px-2.5 py-2">
+                                    ${buildSelectOptions(locs, locs[0])}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Inkloktijd</label>
+                                <input type="time" id="cal-ck-start" value="08:30" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Uitkloktijd</label>
+                                <input type="time" id="cal-ck-end" value="17:00" class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Pauze (min)</label>
+                                <input type="number" id="cal-ck-break" value="30" min="0" max="240" class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Werkzaamheden / Opmerking</label>
+                            <input type="text" id="cal-ck-note" placeholder="Bijv. Reguliere werkdag of thuiswerkdag..." class="w-full border border-slate-300 rounded px-2.5 py-2">
+                        </div>
+                        <div class="pt-2 flex justify-end gap-2">
+                            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Sluiten</button>
+                            <button type="submit" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Kloktijd opslaan</button>
+                        </div>
+                    </form>
+
+                    <!-- TAB 5: ROOSTERDIENST TOEVOEGEN OP DEZE DAG (ALLEEN OWNER) -->
+                    ${canEditShift ? `
+                    <form id="dd-panel-shift" onsubmit="saveCalendarShiftEntry(event, '${dateIso}')" class="dd-panel hidden space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-medium text-slate-700 mb-1">Medewerker</label>
+                                <select id="cal-sh-emp" class="w-full border border-slate-300 rounded px-2.5 py-2">${empOptions}</select>
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Afdeling</label>
-                                <select id="day-sh-dept" class="w-full border border-slate-300 rounded px-2.5 py-2">
+                                <select id="cal-sh-dept" class="w-full border border-slate-300 rounded px-2.5 py-2">
                                     ${buildSelectOptions(depts, curEmp ? curEmp.department : depts[0])}
                                 </select>
                             </div>
@@ -4587,102 +4756,104 @@
                         <div class="grid grid-cols-3 gap-3">
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Starttijd</label>
-                                <input type="time" id="day-sh-start" value="08:30" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <input type="time" id="cal-sh-start" value="08:30" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Eindtijd</label>
-                                <input type="time" id="day-sh-end" value="17:00" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <input type="time" id="cal-sh-end" value="17:00" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-1">Pauze (min)</label>
-                                <input type="number" id="day-sh-break" value="30" min="0" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                                <input type="number" id="cal-sh-break" value="30" min="0" max="180" class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Status</label>
-                                <select id="day-sh-status" class="w-full border border-slate-300 rounded px-2.5 py-2">
-                                    <option value="Bevestigd">Bevestigd</option>
-                                    <option value="Concept">Concept</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block font-medium text-slate-700 mb-1">Opmerking</label>
-                                <input type="text" id="day-sh-note" placeholder="Taakomschrijving..." class="w-full border border-slate-300 rounded px-2.5 py-2">
-                            </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Opmerking</label>
+                            <input type="text" id="cal-sh-note" placeholder="Optionele dienstomschrijving..." class="w-full border border-slate-300 rounded px-2.5 py-2">
                         </div>
-                        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
-                            <button type="button" onclick="switchDayModalTab('overview')" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Terug</button>
-                            <button type="submit" class="px-4 py-2 rounded bg-cobalt-600 text-white font-semibold hover:bg-cobalt-700">Dienst toevoegen aan rooster</button>
+                        <div class="pt-2 flex justify-end gap-2">
+                            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700">Sluiten</button>
+                            <button type="submit" class="px-4 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold">Roosterdienst opslaan</button>
                         </div>
                     </form>
+                    ` : ''}
                 </div>
             `;
 
             openModal(html);
-            switchDayModalTab(initialActionTab === 'shift' && !canEditSched ? 'overview' : initialActionTab);
+            switchDayDrawerTab(initialTab);
         }
 
-        function switchDayModalTab(tabName) {
-            document.querySelectorAll('.day-modal-panel').forEach(p => p.classList.add('hidden'));
-            document.querySelectorAll('.day-modal-tab').forEach(b => {
-                b.className = 'day-modal-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900';
+        function switchDayDrawerTab(tabName) {
+            document.querySelectorAll('.dd-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.dd-tab-btn').forEach(b => {
+                b.className = 'dd-tab-btn px-3 py-1.5 rounded-t font-medium text-slate-600 hover:text-slate-900';
             });
 
-            const activePanel = document.getElementById('daypanel-' + tabName);
-            const activeTab = document.getElementById('daytab-' + tabName);
+            const activePanel = document.getElementById('dd-panel-' + tabName);
+            const activeBtn = document.getElementById('dd-tab-' + tabName);
             if (activePanel) activePanel.classList.remove('hidden');
-            if (activeTab) activeTab.className = 'day-modal-tab px-3 py-2 text-xs font-semibold border-b-2 border-cobalt-600 text-cobalt-700 bg-white rounded-t';
+            if (activeBtn) {
+                activeBtn.className = 'dd-tab-btn px-3 py-1.5 rounded-t font-semibold border border-b-0 border-slate-200 bg-white text-slate-900';
+            }
         }
 
-        function recalculateLeaveHours() {
-            if (leaveDurationMode !== 'full') return;
-            const startInput = document.getElementById('leave-start-date');
-            const endInput = document.getElementById('leave-end-date');
-            const empSelect = document.getElementById('leave-emp-select');
-            const hoursInput = document.getElementById('leave-hours-input');
-            if (!startInput || !endInput || !hoursInput) return;
-
-            const startVal = startInput.value;
-            const endVal = endInput.value;
-            const empId = empSelect ? empSelect.value : '';
-            if (!startVal || !endVal) return;
-
-            const start = new Date(startVal);
-            const end = new Date(endVal);
-            if (end < start) {
-                endInput.value = startVal;
-                return recalculateLeaveHours();
-            }
-
-            const emp = empId ? getEmployeeById(empId) : { contractHours: 40 };
-            const hoursPerDay = Math.round(((emp.contractHours || 40) / 5) * 10) / 10;
-
-            let workDays = 0;
-            const cur = new Date(start);
-            while (cur <= end) {
-                const day = cur.getDay();
-                if (day !== 0 && day !== 6) workDays++;
-                cur.setDate(cur.getDate() + 1);
-            }
-
-            hoursInput.value = Math.max(0.5, workDays * hoursPerDay);
-        }
-
-        function submitDayLeaveForm(e, dateIso) {
+        function saveCalendarAppointment(e, dateIso) {
             e.preventDefault();
             const ownerActive = isOwnerModeActive();
             const lockedSelfId = getLockedSelfEmployeeId();
-            const employeeId = ownerActive ? (document.getElementById('day-lv-emp').value || null) : lockedSelfId;
+            const title = document.getElementById('cal-ap-title').value.trim();
+            const employeeId = ownerActive ? (document.getElementById('cal-ap-emp').value || null) : lockedSelfId;
             if (!ownerActive && (!employeeId || employeeId === '__UNLINKED_USER__')) {
-                showToast('Je kunt alleen voor jezelf verlof of absentie indienen.', 'error');
+                showToast('Je kunt alleen voor jezelf een afspraak toevoegen.', 'error');
                 return;
             }
-            const type = document.getElementById('day-lv-type').value;
-            const startDate = document.getElementById('day-lv-start').value;
-            const endDate = document.getElementById('day-lv-end').value;
-            const hours = parseFloat(document.getElementById('day-lv-hours').value);
-            const reason = document.getElementById('day-lv-reason').value.trim();
+            const type = document.getElementById('cal-ap-type').value;
+            const start = document.getElementById('cal-ap-start').value;
+            const end = document.getElementById('cal-ap-end').value;
+            const location = document.getElementById('cal-ap-loc').value.trim();
+            const note = document.getElementById('cal-ap-note').value.trim();
+
+            if (!state.appointments) state.appointments = [];
+            state.appointments.push({
+                id: 'ap-' + Date.now(),
+                title, employeeId, date: dateIso, start, end, type, location, note
+            });
+
+            saveState();
+            refreshAllViews();
+            openDayDrawer(dateIso, 'overview');
+            showToast(`Afspraak "${title}" opgeslagen op ${formatDateNL(dateIso)}.`, 'success');
+        }
+
+        function deleteAppointment(apptId, dateIso) {
+            const appt = (state.appointments || []).find(a => a.id === apptId);
+            if (!appt) return;
+            if (!isOwnerModeActive() && appt.employeeId !== getLockedSelfEmployeeId()) {
+                showToast('Je kunt alleen je eigen afspraken verwijderen.', 'error');
+                return;
+            }
+            state.appointments = (state.appointments || []).filter(a => a.id !== apptId);
+            saveState();
+            refreshAllViews();
+            openDayDrawer(dateIso, 'overview');
+            showToast('Afspraak verwijderd.', 'info');
+        }
+
+        function saveCalendarLeaveRequest(e, dateIso) {
+            e.preventDefault();
+            const ownerActive = isOwnerModeActive();
+            const lockedSelfId = getLockedSelfEmployeeId();
+            const employeeId = ownerActive ? document.getElementById('cal-lv-emp').value : lockedSelfId;
+            if (!employeeId || employeeId === '__UNLINKED_USER__') {
+                showToast('Je kunt alleen voor jezelf verlof aanvragen.', 'error');
+                return;
+            }
+            const type = document.getElementById('cal-lv-type').value;
+            const startDate = document.getElementById('cal-lv-start').value;
+            const endDate = document.getElementById('cal-lv-end').value;
+            const hours = parseFloat(document.getElementById('cal-lv-hours').value) || 8;
+            const reason = document.getElementById('cal-lv-reason').value.trim();
 
             if (type === 'Tijd-voor-tijd') {
                 const check = hasSufficientTvTBalance(employeeId, hours);
@@ -4699,75 +4870,37 @@
 
             state.leaveRequests.unshift({
                 id: 'lv-' + Date.now(),
-                employeeId,
-                type,
-                startDate,
-                endDate,
-                hours,
-                reason,
+                employeeId, type, startDate, endDate, hours, reason,
                 status: 'In behandeling'
             });
 
             saveState();
             refreshAllViews();
             openDayDrawer(dateIso, 'overview');
-            showToast('Verlof- / absentieaanvraag ingediend en zichtbaar op alle apparaten.', 'success');
+            showToast('Verlofaanvraag vanuit de agenda ingediend.', 'success');
         }
 
-        function submitDayAppointmentForm(e, dateIso) {
-            e.preventDefault();
-            const title = document.getElementById('day-ap-title').value.trim();
-            const employeeId = document.getElementById('day-ap-emp').value || null;
-            const type = document.getElementById('day-ap-type').value;
-            const start = document.getElementById('day-ap-start').value;
-            const end = document.getElementById('day-ap-end').value;
-            const location = document.getElementById('day-ap-loc').value.trim();
-            const note = document.getElementById('day-ap-note').value.trim();
-
-            if (!Array.isArray(state.appointments)) state.appointments = [];
-            state.appointments.push({
-                id: 'ap-' + Date.now(),
-                title,
-                employeeId,
-                date: dateIso,
-                start,
-                end,
-                type,
-                location,
-                note
-            });
-
-            saveState();
-            refreshAllViews();
-            openDayDrawer(dateIso, 'overview');
-            showToast(`Afspraak "${title}" opgeslagen in de agenda.`, 'success');
-        }
-
-        function deleteAppointment(id) {
-            state.appointments = (state.appointments || []).filter(a => a.id !== id);
-            saveState();
-            refreshAllViews();
-            openDayDrawer(selectedCalendarDate, 'overview');
-            showToast('Afspraak verwijderd.', 'info');
-        }
-
-        function submitDayClockForm(e, dateIso) {
+        function saveCalendarClockEntry(e, dateIso) {
             e.preventDefault();
             const ownerActive = isOwnerModeActive();
             const lockedSelfId = getLockedSelfEmployeeId();
-            const employeeId = ownerActive ? (document.getElementById('day-cl-emp').value || null) : lockedSelfId;
-            if (!ownerActive && (!employeeId || employeeId === '__UNLINKED_USER__')) {
-                showToast('Je kunt alleen jezelf in- en uitklokken.', 'error');
+            const employeeId = ownerActive ? document.getElementById('cal-ck-emp').value : lockedSelfId;
+            if (!employeeId || employeeId === '__UNLINKED_USER__') {
+                showToast('Je kunt alleen voor jezelf in- en uitklokken.', 'error');
                 return;
             }
-            const department = document.getElementById('day-cl-dept').value;
-            const start = document.getElementById('day-cl-start').value;
-            const end = document.getElementById('day-cl-end').value;
-            const breakMinutes = parseInt(document.getElementById('day-cl-break').value, 10) || 0;
-            const location = document.getElementById('day-cl-loc').value;
-            const note = document.getElementById('day-cl-note').value.trim();
+            const emp = getEmployeeById(employeeId);
+            const location = document.getElementById('cal-ck-loc').value;
+            const start = document.getElementById('cal-ck-start').value;
+            const end = document.getElementById('cal-ck-end').value;
+            const breakMinutes = parseInt(document.getElementById('cal-ck-break').value, 10) || 0;
+            const note = document.getElementById('cal-ck-note').value.trim();
 
             const netMinutes = end ? calcNetMinutes(start, end, breakMinutes) : 0;
+            if (end && netMinutes <= 0) {
+                showToast('Uitkloktijd minus pauze moet groter zijn dan 0 minuten.', 'error');
+                return;
+            }
 
             state.timeLogs.unshift({
                 id: 'tl-' + Date.now(),
@@ -4777,129 +4910,109 @@
                 end,
                 breakMinutes,
                 netMinutes,
-                department,
+                department: emp.department || getDepartments()[0],
                 location,
                 note
             });
 
-            if (end && employeeId) {
+            if (end) {
                 syncOvertimeToTvT(false, employeeId);
             }
 
             saveState();
             refreshAllViews();
             openDayDrawer(dateIso, 'overview');
-            showToast(end ? 'In- en uitklokregistratie opgeslagen in urenstaat.' : 'Inkloktijd opgeslagen (nog uit te klokken).', 'success');
+            showToast(end ? 'In- en uitkloktijd opgeslagen.' : 'Inkloktijd geregistreerd (openstaand).', 'success');
         }
 
-        function quickClockOutEntry(logId) {
-            const log = state.timeLogs.find(l => l.id === logId);
-            if (!log) return;
-            if (!isOwnerModeActive() && log.employeeId !== getLockedSelfEmployeeId()) {
-                showToast('Je kunt alleen je eigen dienst uitklokken.', 'error');
-                return;
-            }
-            const nowTime = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
-            log.end = nowTime;
-            log.netMinutes = calcNetMinutes(log.start, log.end, log.breakMinutes);
-            if (log.employeeId) syncOvertimeToTvT(false, log.employeeId);
-            saveState();
-            refreshAllViews();
-            openDayDrawer(log.date, 'overview');
-            showToast(`Uitgeklokt om ${nowTime}. Netto uren en TvT bijgewerkt.`, 'success');
-        }
-
-        function submitDayShiftForm(e, dateIso) {
+        function saveCalendarShiftEntry(e, dateIso) {
             e.preventDefault();
             if (!canModifySchedule()) {
-                showToast('Alleen de eigenaar kan diensten toevoegen.', 'error');
+                showToast('Alleen de eigenaar kan roosterdiensten inplannen.', 'error');
                 return;
             }
-            const employeeId = document.getElementById('day-sh-emp').value;
-            if (!employeeId) {
-                showToast('Selecteer een medewerker.', 'warning');
-                return;
-            }
-            const department = document.getElementById('day-sh-dept').value;
-            const start = document.getElementById('day-sh-start').value;
-            const end = document.getElementById('day-sh-end').value;
-            const breakMinutes = parseInt(document.getElementById('day-sh-break').value, 10) || 0;
-            const status = document.getElementById('day-sh-status').value;
-            const note = document.getElementById('day-sh-note').value.trim();
+            const employeeId = document.getElementById('cal-sh-emp').value;
+            const department = document.getElementById('cal-sh-dept').value;
+            const start = document.getElementById('cal-sh-start').value;
+            const end = document.getElementById('cal-sh-end').value;
+            const breakMinutes = parseInt(document.getElementById('cal-sh-break').value, 10) || 0;
+            const note = document.getElementById('cal-sh-note').value.trim();
 
             state.shifts.push({
                 id: 'sh-' + Date.now(),
-                employeeId,
-                date: dateIso,
-                start,
-                end,
-                breakMinutes,
-                department,
-                status,
+                employeeId, date: dateIso, start, end, breakMinutes, department,
+                status: 'Bevestigd',
                 note
             });
 
             saveState();
             refreshAllViews();
             openDayDrawer(dateIso, 'overview');
-            showToast('Dienst toegevoegd aan het werkrooster en opgeslagen.', 'success');
+            showToast(`Roosterdienst ingepland op ${formatDateNL(dateIso)}.`, 'success');
         }
 
+        // =====================================================================
+        // 3. VRIJE UREN & VERLOFBEHEER LOGICA
+        // =====================================================================
         function setLeaveDurationMode(mode) {
             leaveDurationMode = mode;
             const btnFull = document.getElementById('leave-mode-full');
             const btnHours = document.getElementById('leave-mode-hours');
-            const hrsInput = document.getElementById('leave-hours-input');
-            const hint = document.getElementById('leave-calc-hint');
+            const hoursInput = document.getElementById('leave-hours-input');
 
             if (mode === 'full') {
                 btnFull.className = 'py-1.5 px-2.5 rounded text-xs font-semibold bg-slate-900 text-white';
                 btnHours.className = 'py-1.5 px-2.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300';
-                hint.textContent = 'Automatisch berekend';
+                hoursInput.readOnly = true;
+                hoursInput.classList.add('bg-slate-50');
                 recalculateLeaveHours();
             } else {
                 btnHours.className = 'py-1.5 px-2.5 rounded text-xs font-semibold bg-slate-900 text-white';
                 btnFull.className = 'py-1.5 px-2.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300';
-                hint.textContent = 'Handmatige ureninvoer (bijv. 4u)';
-                hrsInput.focus();
+                hoursInput.readOnly = false;
+                hoursInput.classList.remove('bg-slate-50');
+                document.getElementById('leave-calc-hint').textContent = 'Handmatige invoer in uren';
             }
         }
 
         function recalculateLeaveHours() {
             if (leaveDurationMode !== 'full') return;
-            const startVal = document.getElementById('leave-start-date').value;
-            const endVal = document.getElementById('leave-end-date').value;
+            const startStr = document.getElementById('leave-start-date').value;
+            const endStr = document.getElementById('leave-end-date').value;
             const empId = document.getElementById('leave-emp-select').value;
-            if (!startVal || !endVal) return;
+            if (!startStr || !endStr) return;
 
-            const start = new Date(startVal);
-            const end = new Date(endVal);
+            const emp = getEmployeeById(empId);
+            const dailyHours = (emp.contractHours || 40) / 5;
+
+            const start = new Date(startStr + 'T00:00:00');
+            const end = new Date(endStr + 'T00:00:00');
             if (end < start) {
-                document.getElementById('leave-end-date').value = startVal;
-                return recalculateLeaveHours();
+                document.getElementById('leave-hours-input').value = 0;
+                document.getElementById('leave-calc-hint').textContent = 'Einddatum ligt vóór startdatum';
+                return;
             }
 
-            const emp = empId ? getEmployeeById(empId) : { contractHours: 40 };
-            const hoursPerDay = Math.round((emp.contractHours / 5) * 10) / 10;
-
-            let workDays = 0;
-            let cur = new Date(start);
+            let workdays = 0;
+            const cur = new Date(start);
             while (cur <= end) {
                 const day = cur.getDay();
-                if (day !== 0 && day !== 6) workDays++;
+                if (day !== 0 && day !== 6) workdays++;
                 cur.setDate(cur.getDate() + 1);
             }
 
-            document.getElementById('leave-hours-input').value = Math.max(0.5, workDays * hoursPerDay);
+            const totalHours = Math.round(workdays * dailyHours * 10) / 10;
+            document.getElementById('leave-hours-input').value = totalHours;
+            document.getElementById('leave-calc-hint').textContent = `${workdays} werkdag(en) × ${dailyHours.toFixed(1).replace('.', ',')}u`;
         }
 
         function submitLeaveRequest(e) {
             e.preventDefault();
             const ownerActive = isOwnerModeActive();
             const lockedSelfId = getLockedSelfEmployeeId();
-            const employeeId = ownerActive ? (document.getElementById('leave-emp-select').value || null) : lockedSelfId;
-            if (!ownerActive && (!employeeId || employeeId === '__UNLINKED_USER__')) {
-                showToast('Je kunt alleen voor jezelf vrije uren of absentie aanvragen.', 'error');
+            const employeeId = ownerActive ? document.getElementById('leave-emp-select').value : lockedSelfId;
+            if (!employeeId || employeeId === '__UNLINKED_USER__') {
+                showToast(ownerActive ? 'Voeg eerst een medewerker toe onder Medewerkers & Beheer.' : 'Je account is niet gekoppeld aan een medewerkerprofiel.', 'warning');
                 return;
             }
             const type = document.getElementById('leave-type-select').value;
@@ -4907,6 +5020,11 @@
             const endDate = document.getElementById('leave-end-date').value;
             const hours = parseFloat(document.getElementById('leave-hours-input').value);
             const reason = document.getElementById('leave-reason-input').value.trim();
+
+            if (!hours || hours <= 0) {
+                showToast('Vul een geldig aantal verlofuren in.', 'error');
+                return;
+            }
 
             if (type === 'Tijd-voor-tijd') {
                 const check = hasSufficientTvTBalance(employeeId, hours);
@@ -4935,7 +5053,7 @@
             document.getElementById('leave-reason-input').value = '';
             saveState();
             refreshAllViews();
-            showToast('Verlofaanvraag ingediend en gesynchroniseerd naar elk apparaat.', 'success');
+            showToast('Verlofaanvraag ingediend (status: In behandeling).', 'success');
         }
 
         function setLeaveStatusFilter(status) {
@@ -4944,138 +5062,183 @@
                 btn.className = 'lv-filter-btn px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
             });
             const activeBtn = document.getElementById('lv-filter-' + status);
-            if (activeBtn) activeBtn.className = 'lv-filter-btn px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white';
+            if (activeBtn) {
+                activeBtn.className = 'lv-filter-btn px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white';
+            }
             renderLeaveSection();
         }
 
-        function decideLeaveRequest(id, newStatus) {
+        function decideLeaveRequest(reqId, decision) {
             if (!isOwnerModeActive()) {
-                showToast('Alleen de eigenaar / roostermaker kan verlofaanvragen goedkeuren of afwijzen.', 'error');
+                showToast('Alleen de eigenaar kan verlofaanvragen goedkeuren of afwijzen.', 'error');
                 return;
             }
-            const req = state.leaveRequests.find(r => r.id === id);
-            if (!req || req.status !== 'In behandeling') return;
+            const req = state.leaveRequests.find(r => r.id === reqId);
+            if (!req) return;
 
-            if (newStatus === 'Goedgekeurd' && req.employeeId && req.type === 'Tijd-voor-tijd') {
-                const check = hasSufficientTvTBalance(req.employeeId, req.hours);
-                if (!check.ok) {
-                    showToast('Kan niet goedkeuren: onvoldoende TvT-saldo. TvT kan niet in de min.', 'error');
-                    return;
-                }
+            const emp = state.employees.find(e => e.id === req.employeeId);
+            if (!emp) return;
+
+            if (req.status === 'Goedgekeurd' && decision !== 'Goedgekeurd') {
+                restoreLeaveHoursToEmployee(emp, req);
             }
 
-            req.status = newStatus;
-
-            if (newStatus === 'Goedgekeurd' && req.employeeId) {
-                const emp = getEmployeeById(req.employeeId);
-                if (emp && emp.id) {
-                    if (req.type === 'Tijd-voor-tijd') {
-                        emp.overtimeHours = Math.max(0, Math.round(((Number(emp.overtimeHours) || 0) - req.hours) * 100) / 100);
-                    } else if (req.type === 'Ziekteverzuim') {
-                        emp.sickHours = (emp.sickHours || 0) + req.hours;
-                    } else if (req.type === 'Vakantie / Vrije uren') {
-                        if (emp.statutoryLeave >= req.hours) {
-                            emp.statutoryLeave -= req.hours;
-                        } else {
-                            const rem = req.hours - emp.statutoryLeave;
-                            emp.statutoryLeave = 0;
-                            emp.nonStatutoryLeave = Math.max(0, emp.nonStatutoryLeave - rem);
-                        }
+            if (decision === 'Goedgekeurd' && req.status !== 'Goedgekeurd') {
+                if (req.type === 'Tijd-voor-tijd') {
+                    const check = hasSufficientTvTBalance(emp.id, req.hours);
+                    if (!check.ok) {
+                        showToast(
+                            check.available <= 0
+                                ? `Kan niet goedkeuren: ${emp.name} heeft geen TvT-saldo (0,00 u). TvT kan niet in de min.`
+                                : `Kan niet goedkeuren: ${emp.name} heeft maar ${check.available.toFixed(2).replace('.', ',')} u TvT. TvT kan niet in de min.`,
+                            'error'
+                        );
+                        return;
                     }
-                    showToast(`Aanvraag van ${emp.name} goedgekeurd en verrekend met saldo.`, 'success');
                 }
-            } else {
-                showToast(newStatus === 'Goedgekeurd' ? 'Verlofaanvraag goedgekeurd.' : 'Verlofaanvraag afgewezen.', newStatus === 'Goedgekeurd' ? 'success' : 'warning');
+                deductLeaveHoursFromEmployee(emp, req);
             }
 
+            req.status = decision;
             saveState();
             refreshAllViews();
+            showToast(`Verlofaanvraag van ${emp.name} is ${decision.toLowerCase()}.`, decision === 'Goedgekeurd' ? 'success' : 'info');
         }
 
-        function deleteLeaveRequest(id) {
-            const req = state.leaveRequests.find(r => r.id === id);
+        function deductLeaveHoursFromEmployee(emp, req) {
+            if (req.type === 'Ziekteverzuim') {
+                emp.sickHours += req.hours;
+            } else if (req.type === 'Tijd-voor-tijd') {
+                syncOvertimeToTvT(false, emp.id);
+                emp.overtimeHours = Math.max(0, Math.round((emp.overtimeHours - req.hours) * 10000) / 10000);
+            } else if (req.type === 'Vakantie / Vrije uren') {
+                if (emp.nonStatutoryLeave >= req.hours) {
+                    emp.nonStatutoryLeave -= req.hours;
+                } else {
+                    const rem = req.hours - emp.nonStatutoryLeave;
+                    emp.nonStatutoryLeave = 0;
+                    emp.statutoryLeave = Math.max(0, emp.statutoryLeave - rem);
+                }
+            }
+        }
+
+        function restoreLeaveHoursToEmployee(emp, req) {
+            if (req.type === 'Ziekteverzuim') {
+                emp.sickHours = Math.max(0, emp.sickHours - req.hours);
+            } else if (req.type === 'Tijd-voor-tijd') {
+                emp.overtimeHours += req.hours;
+            } else if (req.type === 'Vakantie / Vrije uren') {
+                emp.statutoryLeave += req.hours;
+            }
+        }
+
+        function deleteLeaveRequest(reqId) {
+            const req = state.leaveRequests.find(r => r.id === reqId);
             if (!req) return;
-            if (!isOwnerModeActive() && req.employeeId !== getLockedSelfEmployeeId()) {
-                showToast('Je kunt alleen je eigen aanvraag verwijderen.', 'error');
+            const ownerActive = isOwnerModeActive();
+            const lockedSelfId = getLockedSelfEmployeeId();
+            if (!ownerActive && (req.employeeId !== lockedSelfId || req.status === 'Goedgekeurd')) {
+                showToast('Je kunt alleen je eigen nog niet goedgekeurde aanvragen intrekken.', 'error');
                 return;
             }
-            state.leaveRequests = state.leaveRequests.filter(r => r.id !== id);
+            if (req.status === 'Goedgekeurd') {
+                const emp = state.employees.find(e => e.id === req.employeeId);
+                if (emp) restoreLeaveHoursToEmployee(emp, req);
+            }
+            state.leaveRequests = state.leaveRequests.filter(r => r.id !== reqId);
             saveState();
             refreshAllViews();
             showToast('Verlofaanvraag verwijderd.', 'info');
         }
 
         function renderLeaveSection() {
-            const balBody = document.getElementById('leave-balances-tbody');
             const ownerActive = isOwnerModeActive();
             const lockedSelfId = getLockedSelfEmployeeId();
-            const activeEmps = state.employees.filter(e => e.active && (ownerActive || e.id === lockedSelfId));
+            const visibleEmployees = ownerActive
+                ? state.employees.filter(e => e.active)
+                : state.employees.filter(e => e.active && e.id === lockedSelfId);
 
-            if (activeEmps.length === 0) {
-                balBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">${ownerActive ? 'Geen medewerkers toegevoegd. Voeg medewerkers toe onder <strong>Medewerkers & Beheer</strong>.' : 'Geen persoonlijk verlofsaldo gekoppeld.'}</td></tr>`;
+            const subtitleEl = document.getElementById('leave-balance-subtitle');
+            if (subtitleEl) {
+                subtitleEl.textContent = ownerActive
+                    ? 'Actuele stand van wettelijk verlof, bovenwettelijk verlof, tijd-voor-tijd (TvT) en ziekteverzuim voor alle medewerkers'
+                    : 'Jouw persoonlijke stand van wettelijk verlof, bovenwettelijk verlof, tijd-voor-tijd (TvT) en ziekteverzuim';
+            }
+
+            const balBody = document.getElementById('leave-balances-tbody');
+            if (visibleEmployees.length === 0) {
+                balBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">Geen verlofsaldo beschikbaar voor dit account.</td></tr>`;
             } else {
-                balBody.innerHTML = activeEmps.map(emp => {
-                    const total = emp.statutoryLeave + emp.nonStatutoryLeave + emp.overtimeHours;
+                balBody.innerHTML = visibleEmployees.map(emp => {
+                    const tvt = Math.max(0, Number(emp.overtimeHours) || 0);
+                    const total = emp.statutoryLeave + emp.nonStatutoryLeave + tvt;
                     return `
                         <tr class="hover:bg-slate-50">
                             <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHTML(emp.name)}</td>
                             <td class="py-2.5 px-4 text-slate-600">${escapeHTML(emp.department)}</td>
                             <td class="py-2.5 px-4 font-mono tabular-nums">${emp.statutoryLeave.toFixed(1).replace('.', ',')} u</td>
                             <td class="py-2.5 px-4 font-mono tabular-nums">${emp.nonStatutoryLeave.toFixed(1).replace('.', ',')} u</td>
-                            <td class="py-2.5 px-4 font-mono tabular-nums text-emerald-700">+${emp.overtimeHours.toFixed(1).replace('.', ',')} u</td>
-                            <td class="py-2.5 px-4 font-mono font-bold tabular-nums text-slate-900">${total.toFixed(1).replace('.', ',')} u</td>
-                            <td class="py-2.5 px-4 font-mono tabular-nums text-slate-600">${(emp.sickHours || 0).toFixed(1).replace('.', ',')} u</td>
+                            <td class="py-2.5 px-4 font-mono tabular-nums text-emerald-700">
+                                ${tvt.toFixed(2).replace('.', ',')} u
+                            </td>
+                            <td class="py-2.5 px-4 font-mono font-bold tabular-nums text-cobalt-700">${total.toFixed(2).replace('.', ',')} u</td>
+                            <td class="py-2.5 px-4 font-mono tabular-nums text-slate-500">${emp.sickHours.toFixed(1).replace('.', ',')} u</td>
                         </tr>
                     `;
                 }).join('');
             }
 
-            let reqs = [...state.leaveRequests];
-            if (!ownerActive) {
-                reqs = reqs.filter(r => r.employeeId === lockedSelfId);
-            }
+            let reqs = ownerActive
+                ? [...state.leaveRequests]
+                : state.leaveRequests.filter(r => r.employeeId === lockedSelfId);
             if (leaveStatusFilter !== 'ALL') {
                 reqs = reqs.filter(r => r.status === leaveStatusFilter);
             }
 
             const reqBody = document.getElementById('leave-requests-tbody');
             if (reqs.length === 0) {
-                reqBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Geen verlofaanvragen in deze categorie.</td></tr>`;
+                reqBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Geen verlofaanvragen gevonden in deze categorie.</td></tr>`;
             } else {
                 reqBody.innerHTML = reqs.map(r => {
                     const emp = getEmployeeById(r.employeeId);
-                    let badge = `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">In behandeling</span>`;
-                    if (r.status === 'Goedgekeurd') badge = `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Goedgekeurd</span>`;
-                    if (r.status === 'Afgewezen') badge = `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">Afgewezen</span>`;
+                    let badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                    if (r.status === 'Goedgekeurd') badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                    if (r.status === 'Afgewezen') badgeClass = 'bg-rose-50 text-rose-800 border-rose-200';
 
                     const period = r.startDate === r.endDate ? formatDateNL(r.startDate) : `${formatDateNL(r.startDate)} – ${formatDateNL(r.endDate)}`;
-
-                    const actions = (r.status === 'In behandeling' && ownerActive)
-                        ? `
-                            <button onclick="decideLeaveRequest('${r.id}', 'Goedgekeurd')" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold mr-1">Goedkeuren</button>
-                            <button onclick="decideLeaveRequest('${r.id}', 'Afgewezen')" class="px-2 py-1 rounded bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">Afwijzen</button>
-                        `
-                        : (ownerActive || r.employeeId === lockedSelfId)
-                            ? `<button onclick="deleteLeaveRequest('${r.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Verwijderen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
-                            : `<span class="text-[11px] text-slate-400">—</span>`;
+                    const canDeleteReq = ownerActive || (r.employeeId === lockedSelfId && r.status !== 'Goedgekeurd');
 
                     return `
                         <tr class="hover:bg-slate-50">
-                            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHTML(emp.name)}</td>
+                            <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${escapeHTML(emp.name)}</td>
                             <td class="py-2.5 px-4">
                                 <div class="font-medium text-slate-800">${escapeHTML(r.type)}</div>
-                                <div class="text-[11px] text-slate-500 truncate max-w-[180px]" title="${escapeAttr(r.reason)}">${escapeHTML(r.reason || '—')}</div>
+                                <div class="text-[11px] text-slate-500 truncate max-w-[200px]">${escapeHTML(r.reason || '—')}</div>
                             </td>
-                            <td class="py-2.5 px-4 font-mono whitespace-nowrap">${period}</td>
-                            <td class="py-2.5 px-4 font-mono font-bold tabular-nums">${r.hours.toFixed(1).replace('.', ',')} u</td>
-                            <td class="py-2.5 px-4">${badge}</td>
-                            <td class="py-2.5 px-4 text-right whitespace-nowrap">${actions}</td>
+                            <td class="py-2.5 px-4 font-mono text-[11px] whitespace-nowrap">${period}</td>
+                            <td class="py-2.5 px-4 font-mono font-semibold tabular-nums">${r.hours.toFixed(1).replace('.', ',')} u</td>
+                            <td class="py-2.5 px-4">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${badgeClass}">${escapeHTML(r.status)}</span>
+                            </td>
+                            <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                                ${ownerActive && r.status === 'In behandeling' ? `
+                                    <button onclick="decideLeaveRequest('${r.id}', 'Goedgekeurd')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold mr-1" title="Goedkeuren">✓</button>
+                                    <button onclick="decideLeaveRequest('${r.id}', 'Afgewezen')" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold mr-1" title="Afwijzen">✕</button>
+                                ` : ''}
+                                ${canDeleteReq ? `
+                                    <button onclick="deleteLeaveRequest('${r.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Verwijderen">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ''}
+                            </td>
                         </tr>
                     `;
                 }).join('');
             }
 
-            const pendingCount = state.leaveRequests.filter(r => r.status === 'In behandeling').length;
+            const pendingCount = ownerActive
+                ? state.leaveRequests.filter(r => r.status === 'In behandeling').length
+                : state.leaveRequests.filter(r => r.employeeId === lockedSelfId && r.status === 'In behandeling').length;
             const navBadge = document.getElementById('nav-leave-badge');
             if (pendingCount > 0) {
                 navBadge.textContent = pendingCount;
@@ -5087,104 +5250,28 @@
             lucide.createIcons();
         }
 
-        function renderEmployeesSection() {
-            const tbody = document.getElementById('employees-tbody');
-            const navEmpCount = document.getElementById('nav-emp-count');
-            const canManage = canManageEmployees();
-            if (navEmpCount) navEmpCount.textContent = canManage ? String(state.employees.length) : '—';
-            if (!tbody) return;
-
-            if (!canManage) {
-                tbody.innerHTML = '';
-                return;
+        // =====================================================================
+        // 4. MEDEWERKERS & BEHEER (CRUD + 1X CODE & PIN)
+        // =====================================================================
+        function copyTextToClipboard(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || `Gekopieerd: ${text}`, 'success');
+            } catch (err) {
+                showToast('Kon niet automatisch kopiëren.', 'warning');
             }
-
-            if (state.employees.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">Nog geen medewerkers toegevoegd. Klik op <strong>Medewerker toevoegen</strong> om te starten.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = state.employees.map(emp => {
-                const statusBadge = emp.active
-                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Actief</span>`
-                    : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Inactief</span>`;
-
-                const codeBadge = !canManage
-                    ? `<span class="text-[11px] font-mono text-slate-400">Afgeschermd</span>`
-                    : emp.pinCode
-                        ? `<div class="flex items-center gap-1.5 flex-wrap">
-                               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">PIN ingesteld</span>
-                               <button type="button" onclick="showEmployeeCodeModal('${emp.id}')" class="text-[10px] font-semibold text-slate-600 hover:text-cobalt-700 underline">Toon code</button>
-                           </div>`
-                        : `<div class="flex items-center gap-1.5 flex-wrap">
-                               <span class="font-mono text-[11px] font-semibold text-cobalt-700 bg-cobalt-50 border border-cobalt-200 px-2 py-0.5 rounded select-all" title="Eenmalige code voor eerste login">${escapeHTML(emp.oneTimeCode)}</span>
-                               <button type="button" onclick="copyTextToClipboard('${escapeAttr(emp.oneTimeCode)}', '1x-code gekopieerd')" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-[10px] font-semibold text-slate-700">Kopieer</button>
-                           </div>`;
-
-                const actionCell = canManage
-                    ? `<button onclick="openEmployeeModal('${emp.id}')" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 mr-1">Bewerken</button>
-                       <button onclick="deleteEmployeeAccount('${emp.id}')" class="px-2.5 py-1 rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-700">Verwijderen</button>`
-                    : `<span class="text-[11px] text-slate-400">Alleen owner</span>`;
-
-                return `
-                    <tr class="hover:bg-slate-50 ${!emp.active ? 'opacity-60' : ''}">
-                        <td class="py-2.5 px-4 font-mono text-slate-500">${escapeHTML(emp.code)}</td>
-                        <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHTML(emp.name)}</td>
-                        <td class="py-2.5 px-4 text-slate-700">${escapeHTML(emp.role)}</td>
-                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 border border-slate-200">${escapeHTML(emp.department)}</span></td>
-                        <td class="py-2.5 px-4 font-mono tabular-nums">${Number(emp.contractHours || 0).toFixed(1).replace('.', ',')} u</td>
-                        <td class="py-2.5 px-4 font-mono tabular-nums text-slate-600">${emp.statutoryLeave}u / ${emp.nonStatutoryLeave}u / ${emp.overtimeHours >= 0 ? '+' : ''}${Number(emp.overtimeHours || 0).toFixed(2).replace('.', ',')}u</td>
-                        <td class="py-2.5 px-4">${codeBadge}</td>
-                        <td class="py-2.5 px-4">${statusBadge}</td>
-                        <td class="py-2.5 px-4 text-right whitespace-nowrap">${actionCell}</td>
-                    </tr>
-                `;
-            }).join('');
+            document.body.removeChild(ta);
         }
 
-        function copyTextToClipboard(text, message = 'Gekopieerd naar klembord') {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast(message, 'info');
-        }
-
-        function showEmployeeCodeModal(empId) {
+        function regenerateEmployeeOneTimeCode(empId) {
             if (!canManageEmployees()) {
-                showToast('Alleen de eigenaar kan medewerkercodes bekijken.', 'error');
-                return;
-            }
-            const emp = state.employees.find(e => e.id === empId);
-            if (!emp) return;
-
-            const html = `
-                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                    <h3 class="text-sm font-semibold text-slate-900">Toegangscode — ${escapeHTML(emp.name)}</h3>
-                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
-                </div>
-                <div class="p-5 space-y-3 text-xs">
-                    <div class="p-3 rounded bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div><span class="text-slate-500">Personeelsnummer:</span> <strong class="font-mono">${escapeHTML(emp.code)}</strong></div>
-                        <div><span class="text-slate-500">Aanmaak-code (1x):</span> <strong class="font-mono text-cobalt-700">${escapeHTML(emp.oneTimeCode)}</strong> (${emp.oneTimeCodeUsed ? 'gebruikt' : 'nog niet gebruikt'})</div>
-                        <div><span class="text-slate-500">Persoonlijke PIN (4–6 cijfers):</span> <strong class="font-mono text-emerald-700">${emp.pinCode ? escapeHTML(emp.pinCode) : 'Nog niet aangemaakt door medewerker'}</strong></div>
-                    </div>
-                    <div class="pt-2 flex justify-between items-center">
-                        <button type="button" onclick="resetEmployeePinAndReissueCode('${emp.id}')" class="px-3 py-1.5 rounded border border-amber-300 bg-amber-50 text-amber-900 font-semibold hover:bg-amber-100">
-                            Nieuwe 1x code & PIN resetten
-                        </button>
-                        <button type="button" onclick="closeModal()" class="px-4 py-1.5 rounded bg-slate-900 text-white font-semibold">Sluiten</button>
-                    </div>
-                </div>
-            `;
-            openModal(html);
-        }
-
-        function resetEmployeePinAndReissueCode(empId) {
-            if (!canManageEmployees()) {
-                showToast('Alleen de eigenaar kan codes resetten.', 'error');
+                showToast('Alleen de eigenaar kan nieuwe 1x-toegangscodes genereren.', 'error');
                 return;
             }
             const emp = state.employees.find(e => e.id === empId);
@@ -5194,49 +5281,84 @@
             emp.pinCode = null;
             emp.pinCreatedAt = null;
             saveState();
-            closeModal();
-            populateEmployeeDropdowns();
-            refreshAllViews();
-            showToast(`Nieuwe 1x code (${emp.oneTimeCode}) aangemaakt voor ${emp.name}.`, 'success');
+            renderEmployeesSection();
+            showToast(`Nieuwe 1x code (${emp.oneTimeCode}) gegenereerd voor ${emp.name}.`, 'success');
         }
 
-        function deleteEmployeeAccount(empId) {
-            if (!canManageEmployees()) {
-                showToast('Alleen de eigenaar kan medewerkers verwijderen.', 'error');
+        function renderEmployeesSection() {
+            const tbody = document.getElementById('employees-tbody');
+            const ownerActive = isOwnerModeActive();
+            const subEl = document.getElementById('employees-section-subtitle');
+            if (subEl) {
+                subEl.textContent = ownerActive
+                    ? 'Beheer medewerkers, afdelingen, contracturen, 1x toegangscodes en verlofsaldo\'s (Alleen Owner)'
+                    : 'Alleen toegankelijk voor de Owner / roostermaker';
+            }
+
+            document.getElementById('nav-emp-count').textContent = state.employees.filter(e => e.active).length;
+
+            if (!ownerActive) {
+                tbody.innerHTML = '';
                 return;
             }
-            const emp = state.employees.find(e => e.id === empId);
-            if (!emp) return;
 
-            if (!Array.isArray(state.deletedEmployees)) {
-                state.deletedEmployees = [];
-            }
-            state.deletedEmployees.push({
-                id: emp.id,
-                name: emp.name,
-                code: emp.code,
-                oneTimeCode: emp.oneTimeCode,
-                deletedAt: new Date().toISOString()
-            });
-
-            state.employees = state.employees.filter(e => e.id !== empId);
-            state.shifts = state.shifts.filter(s => s.employeeId !== empId);
-            state.timeLogs = state.timeLogs.filter(l => l.employeeId !== empId);
-            state.leaveRequests = state.leaveRequests.filter(r => r.employeeId !== empId);
-
-            if (state.activeUserId === empId) {
-                state.activeUserId = state.employees.length > 0 ? state.employees[0].id : null;
+            if (state.employees.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">Nog geen medewerkers geregistreerd. Klik rechtsboven op <strong>Medewerker toevoegen</strong> om je team op te bouwen.</td></tr>`;
+                lucide.createIcons();
+                return;
             }
 
-            if (state.authUser && state.authUser.employeeId === empId) {
-                state.authUser = null;
-            }
+            tbody.innerHTML = state.employees.map(emp => {
+                const isOwnerEmp = String(emp.email || '').trim().toLowerCase() === ADMIN_RESET_EMAIL;
+                const authBadge = isOwnerEmp
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-rose-50 text-rose-800 border border-rose-200">Owner account (E-mail)</span>`
+                    : emp.pinCode
+                        ? `<div class="space-y-1">
+                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">PIN ingesteld (${emp.pinCode.length} cijfers)</span>
+                             <div class="text-[10px] font-mono text-slate-400">1x code gebruikt (${emp.oneTimeCode})</div>
+                           </div>`
+                        : `<div class="flex items-center gap-1.5">
+                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-50 text-amber-900 border border-amber-300">${emp.oneTimeCode}</span>
+                             <button type="button" onclick="copyTextToClipboard('${emp.oneTimeCode}', '1x code ${emp.oneTimeCode} gekopieerd')" class="p-1 rounded border border-slate-200 hover:bg-slate-100 text-slate-600" title="Kopieer 1x code">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                             </button>
+                           </div>`;
 
-            saveState();
-            updateAuthUI();
-            populateEmployeeDropdowns();
-            refreshAllViews();
-            showToast(`Medewerker "${emp.name}" is verwijderd; het account is niet meer beschikbaar.`, 'info');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 font-mono text-slate-500">${escapeHTML(emp.code)}</td>
+                        <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHTML(emp.name)}</td>
+                        <td class="py-2.5 px-4 text-slate-600">${escapeHTML(emp.role)}</td>
+                        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-medium">${escapeHTML(emp.department)}</span></td>
+                        <td class="py-2.5 px-4 font-mono tabular-nums">${emp.contractHours.toFixed(1).replace('.', ',')} u</td>
+                        <td class="py-2.5 px-4 font-mono text-[11px] text-slate-600">${emp.statutoryLeave}u / ${emp.nonStatutoryLeave}u / ${Math.max(0, Number(emp.overtimeHours) || 0).toFixed(2).replace('.', ',')}u</td>
+                        <td class="py-2.5 px-4">${authBadge}</td>
+                        <td class="py-2.5 px-4">
+                            ${emp.active
+                                ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Actief</span>`
+                                : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500">Inactief</span>`
+                            }
+                        </td>
+                        <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                            ${!isOwnerEmp ? `
+                                <button type="button" onclick="regenerateEmployeeOneTimeCode('${emp.id}')" class="p-1 text-slate-500 hover:text-amber-700 mr-1" title="Nieuwe 1x code aanmaken (reset PIN)">
+                                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                            <button onclick="openEmployeeModal('${emp.id}')" class="p-1 text-slate-500 hover:text-cobalt-600" title="Bewerken">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            ${!isOwnerEmp ? `
+                                <button onclick="deleteEmployee('${emp.id}')" class="p-1 text-slate-500 hover:text-rose-600 ml-1" title="Medewerker verwijderen (account blokkeren)">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
         }
 
         function openEmployeeModal(empId = null) {
@@ -5246,7 +5368,7 @@
             }
             const existing = empId ? state.employees.find(e => e.id === empId) : null;
             const depts = getDepartments();
-            const generatedOneTimeCode = existing ? (existing.oneTimeCode || generateOneTimeInviteCode()) : generateOneTimeInviteCode();
+            const previewCode = existing ? existing.oneTimeCode : generateOneTimeInviteCode();
 
             const html = `
                 <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
@@ -5254,6 +5376,18 @@
                     <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
                 <form onsubmit="saveEmployeeForm(event, '${empId || ''}')" class="p-5 space-y-3.5 text-xs">
+                    <div class="p-3 rounded bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-800 block">Eenmalige medewerker-inlogcode (1x code)</span>
+                            <span id="emp-modal-1x-code" class="font-mono font-bold text-sm text-amber-950">${previewCode}</span>
+                            <span class="text-[11px] text-amber-800 block mt-0.5">${existing && existing.pinCode ? 'Al geactiveerd met persoonlijke PIN.' : 'Hiermee kan de medewerker 1x inloggen en een eigen 4–6 cijferige code instellen.'}</span>
+                        </div>
+                        <button type="button" onclick="copyTextToClipboard(document.getElementById('emp-modal-1x-code').textContent, '1x code gekopieerd')" class="px-2.5 py-1.5 rounded bg-white border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100 shrink-0">
+                            Kopieer code
+                        </button>
+                    </div>
+                    <input type="hidden" id="emp-1x-hidden" value="${previewCode}">
+
                     <div class="grid grid-cols-3 gap-3">
                         <div>
                             <label class="block font-medium text-slate-700 mb-1">Personeelsnr.</label>
@@ -5266,8 +5400,8 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-medium text-slate-700 mb-1">Functie</label>
-                            <input type="text" id="emp-role" value="${existing ? escapeAttr(existing.role) : ''}" required class="w-full border border-slate-300 rounded px-2.5 py-2">
+                            <label class="block font-medium text-slate-700 mb-1">Functietitel</label>
+                            <input type="text" id="emp-role" value="${existing ? escapeAttr(existing.role) : ''}" required placeholder="Bijv. Medewerker Operatie" class="w-full border border-slate-300 rounded px-2.5 py-2">
                         </div>
                         <div>
                             <label class="block font-medium text-slate-700 mb-1">Afdeling</label>
@@ -5278,32 +5412,21 @@
                     </div>
                     <div class="grid grid-cols-3 gap-3">
                         <div>
-                            <label class="block font-medium text-slate-700 mb-1">Contracturen / wk</label>
-                            <input type="number" step="0.5" id="emp-contract" value="${existing ? existing.contractHours : 40}" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                            <label class="block font-medium text-slate-700 mb-1">Contracturen / week</label>
+                            <input type="number" id="emp-contract" value="${existing ? existing.contractHours : 40}" step="0.5" min="0" max="60" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                         </div>
                         <div>
                             <label class="block font-medium text-slate-700 mb-1">Wettelijk verlof (u)</label>
-                            <input type="number" step="1" id="emp-stat" value="${existing ? existing.statutoryLeave : 160}" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                            <input type="number" id="emp-stat" value="${existing ? existing.statutoryLeave : 160}" step="1" min="0" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                         </div>
                         <div>
                             <label class="block font-medium text-slate-700 mb-1">Bovenwettelijk (u)</label>
-                            <input type="number" step="1" id="emp-nonstat" value="${existing ? existing.nonStatutoryLeave : 40}" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
+                            <input type="number" id="emp-nonstat" value="${existing ? existing.nonStatutoryLeave : 40}" step="1" min="0" required class="w-full border border-slate-300 rounded px-2.5 py-2 font-mono">
                         </div>
                     </div>
-
-                    <div class="p-3 rounded bg-cobalt-50/70 border border-cobalt-200 space-y-1">
-                        <div class="flex items-center justify-between">
-                            <span class="font-semibold text-slate-800">Eenmalige code bij aanmaken (1x login)</span>
-                            <span class="font-mono font-bold text-cobalt-700 select-all">${escapeHTML(generatedOneTimeCode)}</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600">De medewerker gebruikt deze code bij <strong>Log in als medewerker</strong> om een persoonlijke code van 4–6 cijfers in te stellen.</p>
-                    </div>
-
-                    <div class="flex items-center justify-between pt-1">
-                        <label class="flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
-                            <input type="checkbox" id="emp-active" ${existing ? (existing.active ? 'checked' : '') : 'checked'} class="rounded border-slate-300">
-                            <span>Actief medewerkerprofiel</span>
-                        </label>
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="checkbox" id="emp-active" ${!existing || existing.active ? 'checked' : ''} class="rounded border-slate-300">
+                        <label for="emp-active" class="font-medium text-slate-700">Medewerker is actief in rooster en tijdklok</label>
                     </div>
                     <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Annuleren</button>
@@ -5328,32 +5451,45 @@
             const statutoryLeave = parseFloat(document.getElementById('emp-stat').value) || 0;
             const nonStatutoryLeave = parseFloat(document.getElementById('emp-nonstat').value) || 0;
             const active = document.getElementById('emp-active').checked;
+            const oneTimeCode = document.getElementById('emp-1x-hidden').value.trim() || generateOneTimeInviteCode();
 
             if (empId) {
-                const idx = state.employees.findIndex(item => item.id === empId);
+                const idx = state.employees.findIndex(em => em.id === empId);
                 if (idx !== -1) {
-                    state.employees[idx] = { ...state.employees[idx], code, name, role, department, contractHours, statutoryLeave, nonStatutoryLeave, active };
+                    state.employees[idx] = normalizeEmployeeAuthFields({
+                        ...state.employees[idx],
+                        code,
+                        name,
+                        role,
+                        department,
+                        contractHours,
+                        statutoryLeave,
+                        nonStatutoryLeave,
+                        active
+                    });
                 }
-                showToast(`Medewerker ${name} bijgewerkt.`, 'success');
+                showToast('Medewerkergegevens bijgewerkt.', 'success');
             } else {
                 const newEmp = normalizeEmployeeAuthFields({
                     id: 'emp-' + Date.now(),
-                    code, name, role, department, contractHours,
-                    statutoryLeave, nonStatutoryLeave,
+                    code,
+                    name,
+                    role,
+                    department,
+                    contractHours,
+                    statutoryLeave,
+                    nonStatutoryLeave,
                     overtimeHours: 0,
                     tvtBaseline: 0,
                     sickHours: 0,
                     active,
-                    oneTimeCode: generateOneTimeInviteCode(),
+                    oneTimeCode,
                     oneTimeCodeUsed: false,
-                    pinCode: null,
-                    pinCreatedAt: null
+                    pinCode: null
                 });
                 state.employees.push(newEmp);
-                if (!state.activeUserId && active) {
-                    state.activeUserId = newEmp.id;
-                }
-                showToast(`Nieuwe medewerker ${name} toegevoegd. 1x code: ${newEmp.oneTimeCode}`, 'success');
+                state.activeUserId = newEmp.id;
+                showToast(`Medewerker ${name} toegevoegd. 1x code: ${oneTimeCode}`, 'success');
             }
 
             saveState();
@@ -5362,239 +5498,257 @@
             refreshAllViews();
         }
 
+        function deleteEmployee(empId) {
+            if (!canManageEmployees()) {
+                showToast('Alleen de eigenaar kan medewerkers verwijderen.', 'error');
+                return;
+            }
+            const emp = state.employees.find(e => e.id === empId);
+            if (!emp) return;
+
+            if (String(emp.email || '').trim().toLowerCase() === ADMIN_RESET_EMAIL ||
+                String(emp.name || '').trim().toLowerCase() === OWNER_FULL_NAME.toLowerCase()) {
+                showToast('Het eigenaaraccount van Bram van der Struik kan niet worden verwijderd.', 'error');
+                return;
+            }
+
+            if (!Array.isArray(state.deletedEmployees)) {
+                state.deletedEmployees = [];
+            }
+            state.deletedEmployees.push({
+                id: emp.id,
+                name: emp.name,
+                email: emp.email || `${emp.code.toLowerCase()}@medewerker.clockitwork.local`,
+                code: emp.code,
+                oneTimeCode: emp.oneTimeCode,
+                deletedAt: new Date().toISOString()
+            });
+
+            state.employees = state.employees.filter(e => e.id !== empId);
+            state.shifts = state.shifts.filter(s => s.employeeId !== empId);
+            state.timeLogs = state.timeLogs.filter(l => l.employeeId !== empId);
+            state.leaveRequests = state.leaveRequests.filter(r => r.employeeId !== empId);
+
+            if (state.activeUserId === empId) {
+                state.activeUserId = state.employees.length > 0 ? state.employees[0].id : null;
+            }
+
+            saveState();
+            populateEmployeeDropdowns();
+            refreshAllViews();
+            showToast(`Medewerker ${emp.name} is verwijderd. Dit account is niet meer beschikbaar.`, 'info');
+        }
+
         // =====================================================================
-        // KPI'S & HOMEPAGE OVERZICHT (NOG TE WERKEN VANDAAG)
+        // 5. KPI'S, NAVIGATIE, MODALS & EXPORTS
         // =====================================================================
         function updateKPIs() {
             const emp = getActiveEmployee();
             const weekDays = getWeekDatesArray(0);
-            const monIso = weekDays[0].iso;
-            const sunIso = weekDays[6].iso;
             const todayIso = formatISO(new Date());
 
             if (!emp) {
                 document.getElementById('kpi-worked-week').textContent = '0,00 u';
                 document.getElementById('kpi-contract-week').textContent = 'van 0,00 u';
-                const schedWeekEmpty = document.getElementById('kpi-scheduled-week');
-                if (schedWeekEmpty) schedWeekEmpty.textContent = '0,00 u';
-                const liveBadgeEmpty = document.getElementById('kpi-live-clock-badge');
-                if (liveBadgeEmpty) liveBadgeEmpty.classList.add('hidden');
-                const todaySchedEmpty = document.getElementById('home-today-schedule-hours');
-                if (todaySchedEmpty) todaySchedEmpty.textContent = 'Rooster vandaag: 0,00 u';
+                const schedWeekEl = document.getElementById('kpi-scheduled-week');
+                if (schedWeekEl) schedWeekEl.textContent = '0,00 u';
+                const liveBadgeEl = document.getElementById('kpi-live-clock-badge');
+                if (liveBadgeEl) liveBadgeEl.classList.add('hidden');
                 document.getElementById('kpi-worked-bar').style.width = '0%';
                 document.getElementById('kpi-plusmin').textContent = '0,00 u';
-                document.getElementById('kpi-plusmin').className = 'text-xl font-bold font-mono tabular-nums text-slate-700';
+                document.getElementById('kpi-plusmin').className = 'text-xl font-bold font-mono tabular-nums text-emerald-700';
                 document.getElementById('kpi-leave-total').textContent = '0,0 u';
                 document.getElementById('kpi-leave-days').textContent = '0,0 dgn';
-                document.getElementById('kpi-leave-breakdown').textContent = 'Voeg een medewerker toe om saldo te zien';
-                document.getElementById('kpi-upcoming-shift').textContent = 'Geen medewerker actief';
-                document.getElementById('kpi-upcoming-meta').textContent = 'Ga naar Medewerkers & Beheer';
+                document.getElementById('kpi-leave-breakdown').textContent = 'Voeg eerst een medewerker toe';
+                document.getElementById('kpi-upcoming-shift').textContent = 'Geen dienst gepland';
+                document.getElementById('kpi-upcoming-meta').textContent = '—';
 
-                document.getElementById('home-remaining-today').textContent = '0,00 u';
-                document.getElementById('home-remaining-today-sub').textContent = 'Geen medewerker geselecteerd';
-                document.getElementById('home-remaining-today-badge').textContent = '0,00 u gepland vandaag';
-                document.getElementById('home-remaining-today-badge').className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center';
+                const remTodayEl = document.getElementById('home-remaining-today');
+                const remSubEl = document.getElementById('home-remaining-today-sub');
+                const remBadgeEl = document.getElementById('home-remaining-today-badge');
+                const schedTodayEl = document.getElementById('home-today-schedule-hours');
+                if (schedTodayEl) schedTodayEl.textContent = 'Rooster vandaag: 0,00 u';
+                if (remTodayEl) remTodayEl.textContent = '0,00 u';
+                if (remSubEl) remSubEl.textContent = 'Geen medewerkerprofiel geselecteerd';
+                if (remBadgeEl) remBadgeEl.textContent = '0,00 u gepland vandaag';
                 return;
             }
 
-            const weekLogs = state.timeLogs.filter(l => l.employeeId === emp.id && l.date >= monIso && l.date <= sunIso && l.end);
-            const completedWeekMinutes = weekLogs.reduce((sum, l) => sum + (l.netMinutes || 0), 0);
-
-            const weekShifts = state.shifts.filter(s => s.employeeId === emp.id && s.date >= monIso && s.date <= sunIso);
-            const scheduledWeekMinutes = weekShifts.reduce((sum, s) => sum + calcNetMinutes(s.start, s.end, s.breakMinutes), 0);
-            const scheduledWeekHours = scheduledWeekMinutes / 60;
-
-            let liveSessionMs = 0;
-            let isLiveWorking = false;
-            if (state.activeSession && state.activeSession.isRunning && state.activeSession.startTimeMs) {
-                const startIso = formatISO(new Date(state.activeSession.startTimeMs));
-                if (startIso >= monIso && startIso <= sunIso) {
-                    const nowMs = Date.now();
-                    let pauseMs = state.activeSession.accumulatedPauseMs || 0;
-                    if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
-                        pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
-                    }
-                    liveSessionMs = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs);
-                    isLiveWorking = !state.activeSession.isPaused;
+            let liveTodayMins = 0;
+            if (
+                state.activeSession &&
+                state.activeSession.isRunning &&
+                state.activeSession.startTimeMs &&
+                state.activeUserId === emp.id
+            ) {
+                const nowMs = Date.now();
+                let pauseMs = state.activeSession.accumulatedPauseMs || 0;
+                if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
+                    pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
                 }
+                const netMs = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs);
+                liveTodayMins = netMs / 60000;
             }
 
-            const workedHours = (completedWeekMinutes + (liveSessionMs / 60000)) / 60;
-            const contractHours = emp.contractHours || 40;
+            const weekLogs = state.timeLogs.filter(l => l.employeeId === emp.id && l.date >= weekDays[0].iso && l.date <= weekDays[6].iso && l.end);
+            const loggedWeekMins = weekLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0);
+            const totalWorkedWeekMins = loggedWeekMins + liveTodayMins;
+            const workedHours = totalWorkedWeekMins / 60;
+
+            const weekScheduledMins = state.shifts
+                .filter(s => s.employeeId === emp.id && s.date >= weekDays[0].iso && s.date <= weekDays[6].iso)
+                .reduce((sum, s) => sum + calcNetMinutes(s.start, s.end, s.breakMinutes), 0);
+            const weekScheduledHours = weekScheduledMins / 60;
 
             document.getElementById('kpi-worked-week').textContent = workedHours.toFixed(2).replace('.', ',') + ' u';
-            document.getElementById('kpi-contract-week').textContent = `van ${contractHours.toFixed(2).replace('.', ',')} u`;
-
+            document.getElementById('kpi-contract-week').textContent = `van ${emp.contractHours.toFixed(2).replace('.', ',')} u`;
             const schedWeekEl = document.getElementById('kpi-scheduled-week');
-            if (schedWeekEl) {
-                schedWeekEl.textContent = scheduledWeekHours.toFixed(2).replace('.', ',') + ' u';
+            if (schedWeekEl) schedWeekEl.textContent = weekScheduledHours.toFixed(2).replace('.', ',') + ' u';
+            const liveBadgeEl = document.getElementById('kpi-live-clock-badge');
+            if (liveBadgeEl) {
+                if (liveTodayMins > 0) liveBadgeEl.classList.remove('hidden');
+                else liveBadgeEl.classList.add('hidden');
             }
-
-            const liveClockBadge = document.getElementById('kpi-live-clock-badge');
-            if (liveClockBadge) {
-                if (state.activeSession && state.activeSession.isRunning) {
-                    liveClockBadge.classList.remove('hidden');
-                    liveClockBadge.textContent = isLiveWorking ? '● Live tellend' : '❚❚ Gepauzeerd';
-                } else {
-                    liveClockBadge.classList.add('hidden');
-                }
-            }
-
-            const pct = Math.min(100, Math.round((workedHours / contractHours) * 100));
-            document.getElementById('kpi-worked-bar').style.width = pct + '%';
+            const pct = emp.contractHours > 0 ? Math.min(100, Math.round((workedHours / emp.contractHours) * 100)) : 0;
+            document.getElementById('kpi-worked-bar').style.width = `${pct}%`;
 
             const tvtSaldo = Math.max(0, Number(emp.overtimeHours) || 0);
-            const plusMinEl = document.getElementById('kpi-plusmin');
-            plusMinEl.textContent = (tvtSaldo > 0 ? '+' : '') + tvtSaldo.toFixed(2).replace('.', ',') + ' u';
-            plusMinEl.className = 'text-xl font-bold font-mono tabular-nums text-emerald-700';
+            const pmEl = document.getElementById('kpi-plusmin');
+            pmEl.textContent = `${tvtSaldo.toFixed(2).replace('.', ',')} u`;
+            pmEl.className = 'text-xl font-bold font-mono tabular-nums text-emerald-700';
 
             const tvtSubEl = document.getElementById('kpi-tvt-live-sub');
             if (tvtSubEl) {
-                if (state.activeSession && state.activeSession.isRunning && !state.activeSession.isPaused) {
-                    tvtSubEl.textContent = '● Live TvT loopt mee tijdens het werken • Nooit in de min';
-                } else if (state.activeSession && state.activeSession.isRunning && state.activeSession.isPaused) {
-                    tvtSubEl.textContent = '❚❚ TvT gepauzeerd tijdens pauze • Nooit in de min';
-                } else {
-                    tvtSubEl.textContent = 'Bijgewerkt bij in- & uitklokken • TvT kan niet in de min';
-                }
+                tvtSubEl.textContent = liveTodayMins > 0
+                    ? `Live oplopend (+${(liveTodayMins / 60).toFixed(2).replace('.', ',')} u in actieve dienst) • Minimaal 0,00 u`
+                    : 'Live opgebouwd bij in-/uitklokken • Nooit in de min';
             }
 
-            const totalLeaveHours = Math.max(0, (Number(emp.statutoryLeave) || 0) + (Number(emp.nonStatutoryLeave) || 0) + tvtSaldo);
-            const avgDayHours = Math.max(1, (contractHours || 40) / 5);
-            const leaveDays = totalLeaveHours / avgDayHours;
-            document.getElementById('kpi-leave-total').textContent = totalLeaveHours.toFixed(1).replace('.', ',') + ' u';
-            document.getElementById('kpi-leave-days').textContent = leaveDays.toFixed(1).replace('.', ',') + ' dgn';
-            document.getElementById('kpi-leave-breakdown').textContent =
-                `Wettelijk: ${(Number(emp.statutoryLeave) || 0).toFixed(0)}u • Bovenwettelijk: ${(Number(emp.nonStatutoryLeave) || 0).toFixed(0)}u • TvT: ${tvtSaldo.toFixed(1).replace('.', ',')}u`;
-
-            const upcomingShift = state.shifts
-                .filter(s => s.employeeId === emp.id && s.date >= todayIso)
-                .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))[0];
-
-            const upShiftEl = document.getElementById('kpi-upcoming-shift');
-            const upMetaEl = document.getElementById('kpi-upcoming-meta');
-            if (upcomingShift) {
-                upShiftEl.textContent = `${formatDateNL(upcomingShift.date)} • ${upcomingShift.start}–${upcomingShift.end}`;
-                upMetaEl.textContent = `${upcomingShift.department}${upcomingShift.note ? ' • ' + upcomingShift.note : ''}`;
-            } else {
-                upShiftEl.textContent = 'Geen dienst gepland';
-                upMetaEl.textContent = 'Geen komende dienst vanaf vandaag';
-            }
+            const totalLeave = emp.statutoryLeave + emp.nonStatutoryLeave + tvtSaldo;
+            document.getElementById('kpi-leave-total').textContent = `${totalLeave.toFixed(1).replace('.', ',')} u`;
+            document.getElementById('kpi-leave-days').textContent = `${(totalLeave / 8).toFixed(1).replace('.', ',')} dgn`;
+            document.getElementById('kpi-leave-breakdown').textContent = `Wettelijk: ${emp.statutoryLeave}u • Bovenwettelijk: ${emp.nonStatutoryLeave}u • TvT: ${tvtSaldo.toFixed(2).replace('.', ',')}u`;
 
             const todayShifts = state.shifts.filter(s => s.employeeId === emp.id && s.date === todayIso);
-            const plannedTodayMinutes = todayShifts.reduce((sum, s) => sum + calcNetMinutes(s.start, s.end, s.breakMinutes), 0);
+            const plannedTodayMins = todayShifts.reduce((sum, s) => sum + calcNetMinutes(s.start, s.end, s.breakMinutes), 0);
 
-            const todayCompletedLogs = state.timeLogs.filter(l => l.employeeId === emp.id && l.date === todayIso && l.end);
-            const todayCompletedMinutes = todayCompletedLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0);
+            const todayLogs = state.timeLogs.filter(l => l.employeeId === emp.id && l.date === todayIso && l.end);
+            const loggedTodayMins = todayLogs.reduce((sum, l) => sum + (Number(l.netMinutes) || 0), 0);
 
-            let liveTodayMinutes = 0;
-            if (state.activeSession && state.activeSession.isRunning && state.activeSession.startTimeMs) {
-                const startIso = formatISO(new Date(state.activeSession.startTimeMs));
-                if (startIso === todayIso) {
-                    const nowMs = Date.now();
-                    let pauseMs = state.activeSession.accumulatedPauseMs || 0;
-                    if (state.activeSession.isPaused && state.activeSession.pauseStartMs) {
-                        pauseMs += Math.max(0, nowMs - state.activeSession.pauseStartMs);
-                    }
-                    liveTodayMinutes = Math.max(0, (nowMs - state.activeSession.startTimeMs) - pauseMs) / 60000;
-                }
+            const totalWorkedTodayMins = loggedTodayMins + liveTodayMins;
+            const remainingTodayMins = Math.max(0, plannedTodayMins - totalWorkedTodayMins);
+            const remainingTodayHours = remainingTodayMins / 60;
+            const plannedTodayHours = plannedTodayMins / 60;
+            const workedTodayHours = totalWorkedTodayMins / 60;
+
+            const remTodayEl = document.getElementById('home-remaining-today');
+            const remSubEl = document.getElementById('home-remaining-today-sub');
+            const remBadgeEl = document.getElementById('home-remaining-today-badge');
+            const schedTodayEl = document.getElementById('home-today-schedule-hours');
+
+            if (schedTodayEl) {
+                schedTodayEl.textContent = `Rooster vandaag: ${plannedTodayHours.toFixed(2).replace('.', ',')} u`;
             }
 
-            const workedTodayMinutes = todayCompletedMinutes + liveTodayMinutes;
-            const remainingTodayMinutes = Math.max(0, plannedTodayMinutes - workedTodayMinutes);
-            const plannedTodayHours = plannedTodayMinutes / 60;
-            const remainingTodayHours = remainingTodayMinutes / 60;
+            if (remTodayEl && remSubEl && remBadgeEl) {
+                remTodayEl.textContent = `${remainingTodayHours.toFixed(2).replace('.', ',')} u`;
+                remBadgeEl.textContent = `${workedTodayHours.toFixed(2).replace('.', ',')} / ${plannedTodayHours.toFixed(2).replace('.', ',')} u vandaag`;
 
-            const remEl = document.getElementById('home-remaining-today');
-            const subEl = document.getElementById('home-remaining-today-sub');
-            const badgeEl = document.getElementById('home-remaining-today-badge');
-            const todaySchedEl = document.getElementById('home-today-schedule-hours');
-
-            if (todaySchedEl) {
-                todaySchedEl.textContent = `Rooster vandaag: ${plannedTodayHours.toFixed(2).replace('.', ',')} u`;
-            }
-            if (remEl) {
-                remEl.textContent = remainingTodayHours.toFixed(2).replace('.', ',') + ' u';
-            }
-            if (subEl) {
-                if (plannedTodayMinutes <= 0) {
-                    subEl.textContent = 'Geen dienst vandaag ingepland';
+                if (plannedTodayMins <= 0) {
+                    remSubEl.textContent = 'Geen roosterdienst vandaag ingepland';
+                    remTodayEl.className = 'text-lg font-bold font-mono tabular-nums text-slate-700';
+                } else if (remainingTodayMins <= 0.1) {
+                    remSubEl.textContent = 'Roosteruren van vandaag zijn volledig gewerkt';
+                    remTodayEl.className = 'text-lg font-bold font-mono tabular-nums text-emerald-700';
                 } else {
-                    subEl.textContent = `${(workedTodayMinutes / 60).toFixed(2).replace('.', ',')} u gewerkt van ${plannedTodayHours.toFixed(2).replace('.', ',')} u vandaag`;
+                    const shiftSummary = todayShifts
+                        .sort((a, b) => a.start.localeCompare(b.start))
+                        .map(s => `${s.start}–${s.end}`)
+                        .join(', ');
+                    remSubEl.textContent = `Van rooster ${shiftSummary} (${workedTodayHours.toFixed(2).replace('.', ',')} u gewerkt)`;
+                    remTodayEl.className = 'text-lg font-bold font-mono tabular-nums text-cobalt-700';
                 }
             }
-            if (badgeEl) {
-                if (plannedTodayMinutes <= 0) {
-                    badgeEl.textContent = '0,00 u gepland vandaag';
-                    badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0 self-start sm:self-center';
-                } else if (remainingTodayMinutes <= 0) {
-                    badgeEl.textContent = 'Dagrooster voltooid';
-                    badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 self-start sm:self-center';
-                } else {
-                    badgeEl.textContent = `${remainingTodayHours.toFixed(2).replace('.', ',')} u resterend`;
-                    badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-cobalt-50 text-cobalt-700 border border-cobalt-200 shrink-0 self-start sm:self-center';
-                }
+
+            const upcoming = state.shifts
+                .filter(s => s.employeeId === emp.id && s.date >= todayIso && s.status === 'Bevestigd')
+                .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))[0];
+
+            if (upcoming) {
+                document.getElementById('kpi-upcoming-shift').textContent = `${formatDateNL(upcoming.date)} • ${upcoming.start} – ${upcoming.end}`;
+                document.getElementById('kpi-upcoming-meta').textContent = `${upcoming.department}${upcoming.note ? ' • ' + upcoming.note : ''}`;
+            } else {
+                document.getElementById('kpi-upcoming-shift').textContent = 'Geen dienst gepland';
+                document.getElementById('kpi-upcoming-meta').textContent = 'Controleer het werkrooster';
             }
         }
 
-        // =====================================================================
-        // TAB NAVIGATIE & REFRESH
-        // =====================================================================
-        function switchTab(tabName) {
-            if ((tabName === 'owner' || tabName === 'settings') && !isOwnerModeActive()) {
-                tabName = 'timetracking';
-                showToast('Alleen de eigenaar heeft toegang tot dit onderdeel.', 'error');
+        function switchTab(tab) {
+            if ((tab === 'owner' || tab === 'settings') && !isOwnerModeActive()) {
+                showToast('Alleen de eigenaar heeft toegang tot deze functie.', 'error');
+                return;
             }
+            currentTab = tab;
+            const sections = ['timetracking', 'schedule', 'calendar', 'leave', 'employees', 'owner', 'settings'];
+            const titles = {
+                timetracking: ['Tijdregistratie & Urenstaat', 'Directe inklokterminal en urenverantwoording'],
+                schedule: ['Werkrooster', 'Overzicht van diensten, urenbezetting en afwezigheid'],
+                calendar: ['Agenda & Maandoverzicht', 'Alle dagen van de maand met diensten, afspraken, verlof en klokregistraties'],
+                leave: ['Vrije Uren & Verlofbeheer', 'Verlofsaldo’s, tijd-voor-tijd en verlofaanvragen'],
+                employees: ['Medewerkers & Beheer', 'Personeelsstamgegevens, contracturen en toegangscodes'],
+                owner: ['Owner Mode & Info Bewerken', 'Beheer bedrijfsinfo, toegangscode en WhatsApp-pakketten'],
+                settings: ['Instellingen', 'Beheer soorten afdelingen en werkplekken / werklocaties']
+            };
 
-            currentTab = tabName;
+            sections.forEach(s => {
+                const secEl = document.getElementById('section-' + s);
+                const navEl = document.getElementById('nav-' + s);
+                if (!secEl || !navEl) return;
 
-            const tabs = ['timetracking', 'schedule', 'calendar', 'leave', 'employees', 'owner', 'settings'];
-            tabs.forEach(t => {
-                const sec = document.getElementById('section-' + t);
-                const btn = document.getElementById('nav-' + t);
-                if (sec) {
-                    if (t === tabName) sec.classList.remove('hidden');
-                    else sec.classList.add('hidden');
-                }
-                if (btn) {
-                    if (t === tabName) {
-                        btn.className = t === 'owner'
-                            ? 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-semibold transition bg-rose-700 text-white border border-rose-500/40'
-                            : 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition bg-cobalt-600 text-white';
+                if (s === tab) {
+                    secEl.classList.remove('hidden');
+                    if (s === 'owner') {
+                        navEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition bg-rose-700 text-white border border-rose-500';
                     } else {
-                        btn.className = t === 'owner'
-                            ? 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-rose-300 hover:bg-slate-900 hover:text-white transition border border-rose-500/30 bg-rose-950/20'
-                            : 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition';
+                        navEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium transition bg-cobalt-600 text-white';
+                    }
+                } else {
+                    secEl.classList.add('hidden');
+                    if (s === 'owner') {
+                        navEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-rose-300 hover:bg-slate-900 hover:text-white transition border border-rose-500/30 bg-rose-950/20';
+                    } else if (s === 'settings') {
+                        navEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition border border-slate-800 bg-slate-900/60';
+                    } else {
+                        navEl.className = 'nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-slate-300 hover:bg-slate-900 hover:text-white transition';
                     }
                 }
             });
 
-            const titles = {
-                timetracking: ['Tijdregistratie & Urenstaat', 'Directe inklokterminal en urenverantwoording'],
-                schedule: ['Werkrooster & Capaciteitsplanning', 'Volledig bewerkbaar weekrooster met conflictcontrole'],
-                calendar: ['Agenda & Maandoverzicht', 'Maandkalender met alle dagen, verlof, afspraken en kloktijden'],
-                leave: ['Vrije Uren & Verlofbeheer', 'Verlofaanvragen, goedkeuringen en saldoregistratie'],
-                employees: ['Medewerkers & Beheer', 'Contracturen, afdelingen en verlofsaldo'],
-                owner: ['Owner Mode & Info Bewerken', 'Exclusief beheer van bedrijfsinfo en toegangscodes'],
-                settings: ['Instellingen (Alleen Owner)', 'Beheer van soorten afdelingen en werkplekken / werklocaties']
-            };
+            document.getElementById('topbar-title').textContent = titles[tab][0];
+            document.getElementById('topbar-subtitle').textContent = titles[tab][1];
 
-            const info = getCompanyInfo();
-            document.getElementById('topbar-title').textContent = titles[tabName][0];
-            document.getElementById('topbar-subtitle').textContent = info.generalNotice
-                ? `${titles[tabName][1]} • ${info.generalNotice}`
-                : titles[tabName][1];
+            if (tab === 'calendar') renderCalendar();
+            if (tab === 'schedule') renderSchedule();
+            if (tab === 'owner') renderOwnerSection();
+            if (tab === 'settings') renderOwnerDepartmentsAndWorkplaces();
 
-            refreshAllViews();
+            const sb = document.getElementById('sidebar');
+            if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
         }
 
         function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            const sb = document.getElementById('sidebar');
+            sb.classList.toggle('-translate-x-full');
         }
 
         function refreshAllViews() {
+            syncOvertimeToTvT(false, null, {
+                includeLiveSession: Boolean(state.activeSession && state.activeSession.isRunning),
+                liveEmployeeId: state.activeUserId
+            });
             updateAuthUI();
-            populateDepartmentAndWorkplaceDropdowns();
             updateTerminalUI();
             updateKPIs();
             renderTimeLogs();
@@ -5603,12 +5757,8 @@
             renderLeaveSection();
             renderEmployeesSection();
             renderOwnerSection();
-            lucide.createIcons();
         }
 
-        // =====================================================================
-        // MODALS & TOASTS
-        // =====================================================================
         function openModal(innerHtml) {
             const backdrop = document.getElementById('modal-backdrop');
             const dialog = document.getElementById('modal-dialog');
@@ -5622,109 +5772,64 @@
             const backdrop = document.getElementById('modal-backdrop');
             backdrop.classList.add('hidden');
             backdrop.classList.remove('flex');
-            window._editingShiftId = null;
         }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-
-            const styles = {
-                success: 'bg-slate-900 text-white border-l-4 border-l-emerald-500',
-                error: 'bg-slate-900 text-white border-l-4 border-l-rose-500',
-                warning: 'bg-slate-900 text-white border-l-4 border-l-amber-500',
-                info: 'bg-slate-900 text-white border-l-4 border-l-cobalt-600'
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 border-l-4 border-l-emerald-500 text-white',
+                error: 'bg-slate-900 border-l-4 border-l-rose-500 text-white',
+                warning: 'bg-slate-900 border-l-4 border-l-amber-500 text-white',
+                info: 'bg-slate-900 border-l-4 border-l-cobalt-600 text-white'
             };
-
-            toast.className = `pointer-events-auto px-4 py-3 rounded shadow-lg text-xs font-medium flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
-            toast.innerHTML = `<span>${escapeHTML(message)}</span><button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-xs">✕</button>`;
-
-            container.appendChild(toast);
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded shadow-lg text-xs font-medium pointer-events-auto transition-opacity duration-200 flex items-center justify-between gap-3`;
+            el.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(el);
             setTimeout(() => {
-                if (toast.parentElement) toast.remove();
-            }, 4000);
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 220);
+            }, 3400);
         }
 
-        // =====================================================================
-        // EXPORT & BACK-UP (CSV & JSON)
-        // =====================================================================
+        // Exports & Back-up
         function exportTimeLogsCSV() {
             const ownerActive = isOwnerModeActive();
             const lockedSelfId = getLockedSelfEmployeeId();
-            const visibleLogs = ownerActive
+            const exportLogs = ownerActive
                 ? state.timeLogs
                 : state.timeLogs.filter(l => l.employeeId === lockedSelfId);
-            const rows = [['Datum', 'Medewerker', 'Start', 'Eind', 'Pauze (min)', 'Netto Uren', 'Afdeling', 'Werkplek', 'Opmerking']];
-            visibleLogs.forEach(l => {
+
+            const headers = ['Datum', 'Medewerker', 'Start', 'Einde', 'Pauze_Min', 'Netto_Min', 'Netto_Uren', 'Afdeling', 'Locatie', 'Opmerking'];
+            const rows = exportLogs.map(l => {
                 const emp = getEmployeeById(l.employeeId);
-                rows.push([
-                    l.date,
-                    emp.name,
-                    l.start,
-                    l.end || 'Openstaand',
-                    l.breakMinutes,
-                    l.end ? (l.netMinutes / 60).toFixed(2) : '0.00',
-                    l.department,
-                    normalizeWorkplaceLabel(l.location),
-                    `"${(l.note || '').replace(/"/g, '""')}"`
-                ]);
+                return [l.date, emp.name, l.start, l.end, l.breakMinutes, l.netMinutes, (l.netMinutes / 60).toFixed(2), l.department, l.location, `"${(l.note || '').replace(/"/g, '""')}"`].join(';');
             });
-            downloadCSV(rows, `clockitwork-urenregistratie-${formatISO(new Date())}.csv`);
-            showToast('Urenregistratie geëxporteerd naar CSV.', 'success');
+            downloadFile('\uFEFF' + [headers.join(';'), ...rows].join('\n'), `clockitwork_uren_${formatISO(new Date())}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Urenregistraties geëxporteerd naar CSV.', 'success');
         }
 
         function exportScheduleCSV() {
             const weekDays = getWeekDatesArray(scheduleWeekOffset);
             const weekShifts = state.shifts.filter(s => s.date >= weekDays[0].iso && s.date <= weekDays[6].iso);
-            const rows = [['Datum', 'Medewerker', 'Afdeling', 'Start', 'Eind', 'Pauze (min)', 'Netto Uren', 'Status', 'Opmerking']];
-            weekShifts.forEach(s => {
+            const headers = ['Datum', 'Medewerker', 'Afdeling', 'Start', 'Einde', 'Pauze_Min', 'Netto_Uren', 'Status', 'Opmerking'];
+            const rows = weekShifts.map(s => {
                 const emp = getEmployeeById(s.employeeId);
                 const mins = calcNetMinutes(s.start, s.end, s.breakMinutes);
-                rows.push([
-                    s.date,
-                    emp.name,
-                    s.department,
-                    s.start,
-                    s.end,
-                    s.breakMinutes,
-                    (mins / 60).toFixed(2),
-                    s.status,
-                    `"${(s.note || '').replace(/"/g, '""')}"`
-                ]);
+                return [s.date, emp.name, s.department, s.start, s.end, s.breakMinutes, (mins / 60).toFixed(2), s.status, `"${(s.note || '').replace(/"/g, '""')}"`].join(';');
             });
-            downloadCSV(rows, `clockitwork-werkrooster-${weekDays[0].iso}.csv`);
+            downloadFile('\uFEFF' + [headers.join(';'), ...rows].join('\n'), `clockitwork_werkrooster_w${getISOWeekNumber(weekDays[0].dateObj)}.csv`, 'text/csv;charset=utf-8;');
             showToast('Werkrooster geëxporteerd naar CSV.', 'success');
         }
 
-        function downloadCSV(rows, filename) {
-            const csvContent = rows.map(r => r.join(';')).join('\n');
-            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
         function exportFullJSON() {
-            if (!isOwnerModeActive()) {
-                showToast('Alleen de eigenaar / roostermaker kan een volledige systeemback-up maken.', 'error');
-                return;
-            }
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `clockitwork-backup-${formatISO(new Date())}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Volledige JSON back-up gedownload.', 'success');
+            downloadFile(JSON.stringify(state, null, 2), `clockitwork_backup_${formatISO(new Date())}.json`, 'application/json');
+            showToast('Volledige JSON-back-up opgeslagen.', 'success');
         }
 
         function importFullJSON(event) {
             if (!isOwnerModeActive()) {
-                showToast('Alleen de eigenaar / roostermaker kan een back-up herstellen.', 'error');
+                showToast('Alleen de eigenaar kan een back-up herstellen.', 'error');
                 event.target.value = '';
                 return;
             }
@@ -5733,24 +5838,36 @@
             const reader = new FileReader();
             reader.onload = function (e) {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed && Array.isArray(parsed.employees) && Array.isArray(parsed.shifts)) {
-                        parsed.departments = normalizeStringList(parsed.departments, DEFAULT_DEPARTMENTS);
-                        parsed.workplaces = normalizeStringList(parsed.workplaces, DEFAULT_WORKPLACES);
-                        state = parsed;
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.employees) && Array.isArray(imported.shifts)) {
+                        const currentAuth = state.authUser;
+                        state = imported;
+                        state.authUser = currentAuth;
                         saveState();
                         populateEmployeeDropdowns();
                         refreshAllViews();
-                        showToast('Back-up succesvol hersteld!', 'success');
+                        showToast('Back-up succesvol hersteld.', 'success');
                     } else {
-                        showToast('Ongeldig back-upbestand formaat.', 'error');
+                        showToast('Ongeldig ClockitWork back-upbestand.', 'error');
                     }
                 } catch (err) {
-                    showToast('Kon JSON-bestand niet lezen.', 'error');
+                    showToast('Fout bij lezen van JSON-bestand.', 'error');
                 }
             };
             reader.readAsText(file);
             event.target.value = '';
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
     </script>
 </body>
