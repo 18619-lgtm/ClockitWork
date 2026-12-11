@@ -134,10 +134,6 @@
                         <i data-lucide="key-round" class="w-4 h-4 text-cobalt-400"></i>
                         <span>Log in als medewerker</span>
                     </button>
-                    <button type="button" onclick="openImportSyncPacketModal()" class="w-full py-2 px-4 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-semibold text-xs transition flex items-center justify-center gap-2">
-                        <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-700"></i>
-                        <span>Rooster-update & code ophalen</span>
-                    </button>
                 </div>
             </form>
         </div>
@@ -931,6 +927,7 @@
                                 </h3>
                                 <p class="text-[11px] text-slate-500">Pas bedrijfsnaam, werkplek-ID voor apparaatsynchronisatie en roosteropmerkingen aan. Medewerkers kunnen dit niet wijzigen of inzien.</p>
                             </div>
+                            <span id="owner-connection-status-pill" class="text-[11px] font-mono px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-300">Verbinding controleren...</span>
                         </div>
 
                         <form onsubmit="saveOwnerCompanyInfo(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -943,10 +940,10 @@
                                 <input type="text" id="owner-info-workspace" required placeholder="Bijv. clockitwork-hoofdvestiging" class="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs font-mono text-slate-900">
                             </div>
                             <div class="md:col-span-5">
-                                <label class="block font-semibold text-slate-700 mb-1">Algemene Rooster- & Werkmededeling</label>
-                                <input type="text" id="owner-info-notice" placeholder="Bijv. Pauzetijden en roosterwijzigingen uiterlijk vrijdag 12:00 doorgeven" class="w-full bg-white border border-slate-300 rounded px-3 py-2 text-xs text-slate-900">
-                            </div>
-                            <div class="md:col-span-12 flex items-center justify-end pt-1">
+                            <div class="md:col-span-12 flex items-center justify-between gap-2 pt-1">
+                                <button type="button" onclick="triggerManualSyncNow()" class="px-3.5 py-2 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-semibold transition flex items-center gap-1.5">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Verbinding testen & nu synchroniseren
+                                </button>
                                 <button type="submit" class="px-4 py-2 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
                                     <i data-lucide="save" class="w-3.5 h-3.5"></i> Info opslaan
                                 </button>
@@ -955,54 +952,54 @@
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
-                        <!-- Code aanvragen / genereren -->
-                        <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
-                            <div class="space-y-2">
-                                <h3 class="font-semibold text-slate-900">1. Toegangscode aanvragen voor medewerker</h3>
-                                <p class="text-slate-600 leading-relaxed">
-                                    Vraag hier een nieuwe medewerker-toegangscode aan. De code blijft <strong>30 minuten</strong> geldig en kan in <strong>Log in als medewerker</strong> worden gebruikt om een account te activeren.
-                                </p>
-                            </div>
-                            <div class="space-y-2.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="requestNewOwnerAccessCode()" class="py-2 px-3.5 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
-                                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe toegangscode aanvragen (30m)
-                                    </button>
-                                    <button type="button" onclick="copyOwnerAccessCode()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
-                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer code
-                                    </button>
-                                </div>
-                                <div id="owner-code-history" class="pt-2 border-t border-slate-200 text-[11px] text-slate-500 font-mono">
-                                    Nog geen codes aangevraagd in deze sessie.
-                                </div>
-                            </div>
+                <!-- Code aanvragen / genereren -->
+                <div class="lg:col-span-6 border border-slate-200 rounded p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <h3 class="font-semibold text-slate-900">1. Toegangscode aanvragen voor medewerker</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Vraag hier een nieuwe medewerker-toegangscode aan. De code blijft <strong>30 minuten</strong> geldig en kan in <strong>Log in als medewerker</strong> worden gebruikt om een account te activeren.
+                        </p>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="requestNewOwnerAccessCode()" class="py-2 px-3.5 rounded bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold transition flex items-center gap-1.5">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Nieuwe toegangscode aanvragen (30m)
+                            </button>
+                            <button type="button" onclick="copyOwnerAccessCode()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer code
+                            </button>
                         </div>
-
-                        <!-- WhatsApp Pakketjes Verzenden (Rooster update + Code + Werkplekken naar iedereen) -->
-                        <div class="lg:col-span-6 border border-emerald-200 rounded p-4 bg-emerald-50/50 flex flex-col justify-between space-y-3">
-                            <div class="space-y-2">
-                                <h3 class="font-semibold text-slate-900 flex items-center gap-1.5">
-                                    <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i> 2. Rooster, Code & Werkplekken Delen
-                                </h3>
-                                <p class="text-slate-600 leading-relaxed">
-                                    Verstuur op de achtergrond of via WhatsApp een overzicht met de roosterupdate, actieve toegangscode(s), werkplekken, afdelingen én een live synchronisatiecode zodat elk apparaat direct bijwerkt.
-                                </p>
-                            </div>
-                            <div class="space-y-2">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="openWhatsAppPackageModal('ALL')" class="py-2 px-3.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition flex items-center gap-1.5">
-                                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Verstuur update via WhatsApp
-                                    </button>
-                                    <button type="button" onclick="openImportSyncPacketModal()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
-                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Update inladen
-                                    </button>
-                                </div>
-                                <div class="text-[11px] text-emerald-800 font-medium">
-                                    Inclusief werk-ID, werkplekken, afdelingen, weekrooster en 1x-toegangscodes.
-                                </div>
-                            </div>
+                        <div id="owner-code-history" class="pt-2 border-t border-slate-200 text-[11px] text-slate-500 font-mono">
+                            Nog geen codes aangevraagd in deze sessie.
                         </div>
                     </div>
+                </div>
+
+                <!-- WhatsApp Pakketjes Verzenden (Rooster update + Code + Werkplekken naar iedereen) -->
+                <div class="lg:col-span-6 border border-emerald-200 rounded p-4 bg-emerald-50/50 flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <h3 class="font-semibold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i> 2. Rooster, Code & Werkplekken Delen
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Verstuur op de achtergrond of via WhatsApp een overzicht met de roosterupdate, actieve toegangscode(s), werkplekken, afdelingen én een live synchronisatiecode zodat elk apparaat direct bijwerkt.
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openWhatsAppPackageModal('ALL')" class="py-2 px-3.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition flex items-center gap-1.5">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Verstuur update via WhatsApp
+                            </button>
+                            <button type="button" onclick="openImportSyncPacketModal()" class="py-2 px-3 rounded bg-white hover:bg-slate-100 border border-slate-300 font-semibold text-slate-700 transition flex items-center gap-1.5">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Update inladen
+                            </button>
+                        </div>
+                        <div class="text-[11px] text-emerald-800 font-medium">
+                            Inclusief werk-ID, werkplekken, afdelingen, weekrooster en 1x-toegangscodes.
+                        </div>
+                    </div>
+                </div>
+            </div>
                 </div>
             </section>
 
@@ -1097,6 +1094,22 @@
         let isApplyingRemoteUpdate = false;
         let localChannel = null;
         let backgroundSyncTimer = null;
+        let connectionHealthy = false;
+        let lastSyncTimestampLabel = '';
+
+        function parseIsoMs(isoStr) {
+            const ms = Date.parse(String(isoStr || ''));
+            return Number.isFinite(ms) ? ms : 0;
+        }
+
+        function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+            const mergedOptions = controller ? { ...options, signal: controller.signal } : options;
+            return fetch(url, mergedOptions).finally(() => {
+                if (timer) clearTimeout(timer);
+            });
+        }
 
         function getNormalizedWorkspaceId() {
             const raw = window.getWorkspaceSyncId ? window.getWorkspaceSyncId() : 'hoofdvestiging';
@@ -1123,14 +1136,32 @@
 
         async function pullFromSharedCloud() {
             const endpoint = getRtdbWorkspaceUrl();
-            if (!endpoint || navigator.onLine === false || isApplyingRemoteUpdate) return;
+            if (!endpoint || navigator.onLine === false || isApplyingRemoteUpdate) return false;
             try {
-                const res = await fetch(endpoint, { cache: 'no-store' });
-                if (!res.ok) return;
+                const res = await fetchWithTimeout(endpoint, { cache: 'no-store' }, 4500);
+                if (!res.ok) {
+                    connectionHealthy = false;
+                    updateSyncIndicator(false, `Verbinding mislukt (${res.status})`);
+                    return false;
+                }
                 const remoteData = await res.json();
-                if (!remoteData || !remoteData.payloadJson) return;
+                connectionHealthy = true;
+                lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateSyncIndicator(true, `Verbonden • ${lastSyncTimestampLabel}`);
+
+                if (!remoteData || !remoteData.payloadJson) return true;
                 const remoteStamp = String(remoteData.updatedAt || '');
-                if (remoteStamp && remoteStamp === lastRemoteUpdatedAt) return;
+                if (remoteStamp && remoteStamp === lastRemoteUpdatedAt) return true;
+
+                const localStamp = typeof window.getLocalDataUpdatedAt === 'function' ? String(window.getLocalDataUpdatedAt() || '') : '';
+                const hasLocalQueue = typeof window.hasPendingSyncQueue === 'function' && window.hasPendingSyncQueue();
+                if (hasLocalQueue && parseIsoMs(localStamp) > parseIsoMs(remoteStamp)) {
+                    if (typeof window.pushSharedWorkspaceState === 'function') {
+                        await window.pushSharedWorkspaceState(true);
+                    }
+                    return true;
+                }
+
                 lastRemoteUpdatedAt = remoteStamp;
                 isApplyingRemoteUpdate = true;
                 try {
@@ -1138,8 +1169,11 @@
                 } finally {
                     isApplyingRemoteUpdate = false;
                 }
+                return true;
             } catch (e) {
-                // Stilzwijgend terugvallen op lokale opslag bij netwerkfout
+                connectionHealthy = false;
+                updateSyncIndicator(false, navigator.onLine === false ? 'Offline (lokale wachtrij)' : 'Verbinding opnieuw proberen...');
+                return false;
             }
         }
 
@@ -1147,7 +1181,7 @@
             const endpoint = getRtdbWorkspaceUrl();
             if (!endpoint || navigator.onLine === false) return false;
             try {
-                const res = await fetch(endpoint, {
+                const res = await fetchWithTimeout(endpoint, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1155,11 +1189,20 @@
                         workspaceId: getNormalizedWorkspaceId(),
                         updatedAt
                     })
-                });
-                if (!res.ok) return false;
+                }, 4500);
+                if (!res.ok) {
+                    connectionHealthy = false;
+                    updateSyncIndicator(false, `Verzenden mislukt (${res.status})`);
+                    return false;
+                }
+                connectionHealthy = true;
                 lastRemoteUpdatedAt = updatedAt;
+                lastSyncTimestampLabel = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateSyncIndicator(true, `Verbonden • ${lastSyncTimestampLabel}`);
                 return true;
             } catch (e) {
+                connectionHealthy = false;
+                updateSyncIndicator(false, 'Verbinding opnieuw proberen...');
                 return false;
             }
         }
@@ -1340,7 +1383,18 @@
             }
         };
 
-        function updateSyncIndicator() {}
+        function updateSyncIndicator(isConnected = connectionHealthy, statusText = '') {
+            const pill = document.getElementById('owner-connection-status-pill');
+            if (!pill) return;
+            const wsId = getNormalizedWorkspaceId();
+            if (isConnected) {
+                pill.textContent = statusText ? `${statusText} (${wsId})` : `Verbonden (${wsId})`;
+                pill.className = 'text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200';
+            } else {
+                pill.textContent = statusText ? `${statusText} (${wsId})` : `Lokaal / Wacht op verbinding (${wsId})`;
+                pill.className = 'text-[11px] font-mono px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200';
+            }
+        }
 
         initCloudSync();
     </script>
@@ -2153,6 +2207,10 @@
             return Array.isArray(state.pendingSyncQueue) && state.pendingSyncQueue.length > 0;
         };
 
+        window.getLocalDataUpdatedAt = function () {
+            return state.lastSavedAt || '';
+        };
+
         window.markPendingSyncQueue = function (timestampIso) {
             if (!Array.isArray(state.pendingSyncQueue)) state.pendingSyncQueue = [];
             state.pendingSyncQueue.push({
@@ -2177,6 +2235,7 @@
                 window.pushSharedWorkspaceState(true);
             }
             refreshAllViews();
+            showToast('Verbinding en synchronisatie gestart.', 'info');
         }
 
         window.buildSharedWorkspacePayload = function () {
@@ -2240,7 +2299,7 @@
                         state.activeUserId = null;
                     } else {
                         state.authUser = previousAuthUser;
-                        state.activeUserId = previousAuthUser.employeeId;
+                        state.activeUserId = previousActiveUserId || previousAuthUser.employeeId;
                     }
                 } else if (previousAuthUser && previousAuthUser.role === 'user') {
                     const deletedCheck = isDeletedEmployeeAccount({
